@@ -115,16 +115,12 @@ py -m venv .venv
 .venv\Scripts\activate
 ```
 
-Install the declared dependencies:
+Install the dependencies:
 
 ```powershell
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-pip install numpy requests python-dotenv chromadb
 ```
-
-The extra install command covers packages used by the source but not all of them
-are listed in the supplied `requirements.txt`.
 
 ## Configuration
 
@@ -286,9 +282,5 @@ For example retrieval, confirm that:
 - Weather data comes from the external wttr.in service.
 - Ollama must run at the configured `base_url`.
 - No authentication or authorization is implemented for the terminal interface.
-- `tools.py` contains an import/name mismatch (`search_documentscm`) that prevents
-  it from loading until corrected to import `search_documents` from `rag`.
-- `requirements.txt` omits several imports used by the application, including NumPy,
-  Requests, python-dotenv, and ChromaDB.
 - The project is primarily experimental and has no automated CI, test suite, or
   production server.

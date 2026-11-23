@@ -3,7 +3,7 @@ import json
 from numpy import block
 import requests
 
-from rag import search_documentscm
+from rag import search_documents
 from utilities.utils import log    
 def gettime():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
