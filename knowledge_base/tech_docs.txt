@@ -1,0 +1,47 @@
+# TechNova Solutions – IT and Technical Guidelines
+
+## 1. Password Policy
+Employees must use strong passwords containing uppercase letters, lowercase letters, numbers and special characters.
+
+Passwords must never be shared with colleagues.
+
+Multi-factor authentication (MFA) is mandatory for company accounts.
+
+## 2. Laptop and Hardware
+Company-issued laptops and accessories must be used primarily for official work.
+
+Employees must report damaged or malfunctioning hardware to the IT support team.
+
+## 3. Software Installation
+Only approved software can be installed on company devices.
+
+Employees must obtain IT approval before installing third-party applications.
+
+## 4. Data Security
+- Confidential company data must not be uploaded to personal cloud storage.
+- Employees must not share internal documents with unauthorized users.
+- Sensitive information must be stored in approved company systems.
+- Suspicious emails and attachments must be reported to IT.
+
+## 5. Internet and Network Access
+Employees must use the company network responsibly.
+
+Unauthorized access to restricted systems, network scanning and downloading suspicious files are prohibited.
+
+## 6. Technical Support
+Employees can create IT support tickets for:
+- Laptop issues.
+- VPN connectivity problems.
+- Email access problems.
+- Software installation requests.
+- Network connectivity issues.
+
+## 7. Support Response Targets
+- Critical issues: Initial response within 1 hour.
+- High-priority issues: Initial response within 4 working hours.
+- Normal issues: Initial response within 1 working day.
+
+These are initial response targets, not guaranteed resolution times.
+
+## 8. IT Contact
+For technical assistance, contact it-support@technova.example.

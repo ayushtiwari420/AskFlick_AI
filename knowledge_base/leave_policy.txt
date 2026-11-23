@@ -1,0 +1,33 @@
+# TechNova Solutions – Employee Leave Policy
+
+## 1. Annual Leave Entitlement
+Every full-time employee receives the following annual leave benefits:
+
+- Casual Leave: 8 days.
+- Sick Leave: 10 days.
+- Earned Leave: 15 days.
+
+Leave entitlement is calculated according to the company's applicable employment rules.
+
+## 2. Casual Leave
+Casual leave can be used for personal matters or unexpected requirements. Employees should apply at least one working day in advance whenever possible.
+
+## 3. Sick Leave
+Sick leave is available when employees are unwell or medically unable to work.
+
+A medical certificate may be required for sick leave exceeding three consecutive working days.
+
+## 4. Earned Leave
+Earned leave can be used for planned vacations or personal commitments. Employees should submit requests at least seven days before the intended leave.
+
+## 5. Leave Approval
+All leave requests must be submitted through the HR portal and approved by the reporting manager.
+
+## 6. Emergency Leave
+Employees must inform their reporting manager and HR as soon as possible when emergency leave is required.
+
+## 7. Leave During Notice Period
+Leave during the notice period requires approval from HR and the reporting manager. Approval depends on business requirements and applicable company rules.
+
+## 8. Contact
+For leave-related questions, contact hr@technova.example.

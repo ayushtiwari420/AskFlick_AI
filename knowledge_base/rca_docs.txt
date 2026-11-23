@@ -1,0 +1,55 @@
+# TechNova Solutions – Root Cause Analysis (RCA) Guidelines
+
+## 1. Purpose
+Root Cause Analysis (RCA) is used to identify the underlying reasons behind technical failures, production incidents and recurring operational problems.
+
+## 2. When RCA Is Required
+An RCA report is mandatory for:
+- Production outages lasting more than 30 minutes.
+- Critical security incidents.
+- Data loss or data corruption.
+- Repeated failures affecting business operations.
+
+## 3. RCA Process
+
+### Step 1: Incident Identification
+Record the incident date, time, affected services and reported symptoms.
+
+### Step 2: Impact Assessment
+Identify affected users, business operations and systems.
+
+### Step 3: Root Cause Identification
+Investigate logs, monitoring alerts, recent deployments and infrastructure changes.
+
+### Step 4: Corrective Actions
+Identify immediate actions required to restore normal operations.
+
+### Step 5: Preventive Actions
+Define long-term improvements to prevent the same incident from happening again.
+
+## 4. RCA Report Format
+Every RCA report must contain:
+- Incident ID.
+- Incident summary.
+- Timeline of events.
+- Business impact.
+- Root cause.
+- Resolution.
+- Corrective actions.
+- Preventive actions.
+- Responsible team.
+
+## 5. Example Incident
+Incident: Application unavailable for 45 minutes.
+
+Root Cause: Database connection pool was exhausted due to an incorrectly configured connection limit.
+
+Resolution: Restarted the application service and corrected the database connection configuration.
+
+Preventive Action: Added connection monitoring and load testing before production deployments.
+
+## 6. Responsibility
+The engineering team prepares the RCA report. The engineering manager reviews and approves it.
+
+## 7. Submission Deadline
+Critical incident RCA reports must be submitted within two working days after service restoration.
