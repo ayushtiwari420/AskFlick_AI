@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 from openai import OpenAI, embeddings
 import numpy as np
 import json 
+from rag_agent.text_splitter import split_document
 
 load_dotenv()
 

@@ -2,7 +2,7 @@ from datetime import datetime
 import json
 from numpy import block
 import requests
-
+from langsmith import traceable
 from rag import search_documents
 from utilities.utils import log    
 def gettime():
@@ -17,12 +17,21 @@ def get_weather(location):
 def get_user_city(city):
     return f"User's city is {city}"
 
+@traceable(name="knowledge_base_search", run_type="tool")
 def search_knowledge_base(query):
-    result = search_documents(query,top_k=3)
+    result = search_documents(query, top_k=3)
     log(f"Knowledge base search results for query '{query}': {result}")
-    blocks=[]
+
+    blocks = []
     for r in result:
-        blocks.append(f"Source: {r['source']}\nScore: {r['score']:.4f}\nSize: {r['size']} characters\nChunk ID: {r['chunk_id']}\n{r['text']}\n")
+        blocks.append(
+            f"Source: {r['source']}\n"
+            f"Score: {r['score']:.4f}\n"
+            f"Size: {r['size']} characters\n"
+            f"Chunk ID: {r['chunk_id']}\n"
+            f"{r['text']}\n"
+        )
+
     return "\n\n".join(blocks)
 TOOLS = [
     {

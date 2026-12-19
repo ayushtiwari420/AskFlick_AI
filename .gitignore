@@ -19,3 +19,11 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Runtime storage and databases
+backend/storage/
+
+# Local agent skills
+.agents/
+.claude/
+skills-lock.json

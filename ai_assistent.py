@@ -5,13 +5,14 @@ from tools import TOOLS, FUNCTIONNAME_TO_FUNCTION_MAPPING, run_tool_call
 import os
 from utilities.utils import log
 from types import SimpleNamespace
+from langsmith.wrappers import wrap_openai
 
 load_dotenv()
 
-client = OpenAI(
+client = wrap_openai(OpenAI(
     base_url=os.getenv("base_url"),
     api_key=os.getenv("API_KEY")
-)
+))
 
 array = []
 
