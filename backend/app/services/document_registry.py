@@ -3,10 +3,10 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
+from app.core.config import settings
 
-# backend/storage/documents.db
-BACKEND_DIR = Path(__file__).resolve().parents[2]
-STORAGE_DIR = BACKEND_DIR / "storage"
+# Configurable storage directory (defaults to backend/storage)
+STORAGE_DIR = settings.STORAGE_DIR
 DB_PATH = STORAGE_DIR / "documents.db"
 
 VALID_STATUSES = {

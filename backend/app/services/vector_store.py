@@ -2,11 +2,12 @@
 from pathlib import Path
 import chromadb
 
+from app.core.config import settings
 from app.services.embedding_service import generate_query_embedding
 
 
 # Persistent database location
-STORAGE_PATH = Path(__file__).resolve().parents[2] / "storage" / "chroma_db"
+STORAGE_PATH = settings.STORAGE_DIR / "chroma_db"
 
 STORAGE_PATH.mkdir(parents=True, exist_ok=True)
 

@@ -10,6 +10,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
+from app.core.errors import ModelServiceError
 from app.services.conversation_store import (
     get_conversation_by_id,
     save_conversation_turn,
@@ -199,6 +200,14 @@ def chat_with_documents(request: ChatRequest):
 
             if not answer or not answer.strip():
                 raise RuntimeError("LLM returned an empty answer.")
+
+        except ModelServiceError as exc:
+            logger.warning("CHAT: LLM answer generation failed (%s)", exc.error_type)
+            log_elapsed("LLM generation (failed)", llm_start)
+            raise HTTPException(
+                status_code=exc.status_code,
+                detail=exc.message,
+            )
 
         except Exception:
             logger.exception("CHAT: LLM answer generation failed")
@@ -499,6 +508,13 @@ Content:
         except asyncio.CancelledError:
             logger.info("STREAM CHAT: Stream cancelled or client disconnected")
             raise
+
+        except ModelServiceError as exc:
+            logger.warning("STREAM CHAT: Model error (%s)", exc.error_type)
+            yield _sse_event(
+                "error",
+                {"message": exc.message},
+            )
 
         except Exception:
             logger.exception("STREAM CHAT: Request failed")

@@ -20,6 +20,7 @@ from app.services.document_registry import (
     get_document_by_id,
     restore_document_source
 )
+from app.core.config import settings
 from app.services.document_health import inspect_document_health
 
 
@@ -28,7 +29,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/documents", tags=["Documents"])
 
-STORAGE_DIR = Path(__file__).resolve().parents[2] / "storage"
+STORAGE_DIR = settings.STORAGE_DIR
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
