@@ -4,7 +4,7 @@ import WorkspacePlaceholder from '../components/common/WorkspacePlaceholder'
 
 export default function KnowledgeBases() {
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         title="Knowledge Bases"
         description="Organize indexed collections and vector store configurations."
@@ -12,7 +12,9 @@ export default function KnowledgeBases() {
       <WorkspacePlaceholder
         icon={Database}
         title="Vector collections"
-        description="Knowledge base collections and indexing settings will be managed here."
+        description="Dedicated multi-collection knowledge base management and per-collection indexing settings are planned for a future backend release. Currently, all uploaded PDFs are indexed into the unified ChromaDB collection on the Documents page."
+        status="planned"
+        statusLabel="Planned"
       />
     </div>
   )

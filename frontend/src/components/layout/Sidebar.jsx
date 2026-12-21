@@ -1,9 +1,11 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   Activity,
+  Bot,
+  Cpu,
+  Database,
   FileText,
   MessageSquarePlus,
-  Network,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -11,15 +13,25 @@ import {
 } from 'lucide-react'
 import { useChatSession } from '../../hooks/useChatSession'
 import ConversationList from '../chat/ConversationList'
+import KnovyraLogo from '../common/KnovyraLogo'
 
 const NAV_SECTIONS = [
   {
-    label: 'KNOWLEDGE',
-    items: [{ to: '/documents', label: 'Documents', icon: FileText }],
+    label: 'Knowledge',
+    items: [
+      { to: '/documents', label: 'Documents', icon: FileText },
+      {
+        to: '/knowledge-bases',
+        label: 'Knowledge Bases',
+        icon: Database,
+        planned: true,
+      },
+    ],
   },
   {
-    label: 'PLATFORM',
+    label: 'Platform',
     items: [
+      { to: '/models', label: 'Models', icon: Cpu },
       { to: '/system-health', label: 'System Health', icon: Activity },
       { to: '/settings', label: 'Settings', icon: Settings },
     ],
@@ -33,6 +45,7 @@ export default function Sidebar({
   showCloseButton = false,
 }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const {
     conversations,
     activeConversationId,
@@ -63,30 +76,29 @@ export default function Sidebar({
     await selectConversation(id)
   }
 
+  const isNewChatActive = pathname === '/' && !activeConversationId
+
   return (
-    <div className="flex h-full flex-col border-r border-[#E9E6DF] bg-[#F0EEE9] text-[#24231F] select-none">
-      {/* Brand header */}
+    <div className="flex h-full flex-col bg-[var(--color-outer)] text-[var(--color-ink)] select-none">
+      {/* Upper-left brand header */}
       <div
-        className={`flex h-12 shrink-0 items-center border-b border-[#E9E6DF] ${
+        className={`flex h-12 shrink-0 items-center ${
           collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
         }`}
       >
-        <div className="flex items-center gap-2.5 overflow-hidden">
-          <div
-            title={collapsed ? 'Nexus AI — Workspace' : undefined}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E87936] text-white"
-          >
-            <Network className="h-4 w-4" aria-hidden="true" />
-          </div>
+        <div
+          title={
+            collapsed
+              ? 'Knovyra — Intelligence grounded in knowledge'
+              : undefined
+          }
+          className="flex items-center gap-2.5 overflow-hidden"
+        >
+          <KnovyraLogo size="sm" />
           {!collapsed && (
-            <div className="min-w-0 leading-tight">
-              <span className="block truncate text-[13px] font-semibold tracking-tight text-[#24231F]">
-                Nexus AI
-              </span>
-              <span className="block truncate text-[10px] font-medium text-[#858078]">
-                Local Workspace
-              </span>
-            </div>
+            <span className="truncate text-[15px] font-semibold tracking-tight text-[var(--color-ink)]">
+              Knovyra
+            </span>
           )}
         </div>
 
@@ -96,7 +108,7 @@ export default function Sidebar({
             onClick={onNavigate}
             aria-label="Close navigation menu"
             autoFocus
-            className="rounded-md p-1 text-[#858078] transition-colors hover:bg-[#E9E6DF]/70 hover:text-[#24231F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -108,7 +120,7 @@ export default function Sidebar({
               onClick={onToggleCollapse}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              className="hidden rounded-md p-1 text-[#858078] transition-colors hover:bg-[#E9E6DF]/70 hover:text-[#24231F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] md:inline-flex"
+              className="hidden h-7 w-7 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] md:inline-flex"
             >
               <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -118,67 +130,106 @@ export default function Sidebar({
 
       {/* Expand button when collapsed */}
       {collapsed && onToggleCollapse && (
-        <div className="flex shrink-0 justify-center border-b border-[#E9E6DF] py-2">
+        <div className="flex shrink-0 justify-center py-1.5">
           <button
             type="button"
             onClick={onToggleCollapse}
             title="Expand sidebar"
             aria-label="Expand sidebar"
-            className="rounded-md p-1.5 text-[#858078] transition-colors hover:bg-[#E9E6DF]/70 hover:text-[#24231F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           >
             <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* Navigation: 1. New Chat -> 2. Knowledge -> 3. Platform -> 4. Recent Conversations */}
+      {/* Navigation */}
       <nav
         aria-label="Primary"
-        className="flex min-h-0 flex-1 flex-col px-2 py-3"
+        className="flex min-h-0 flex-1 flex-col px-2.5 py-2"
       >
-        <div className="shrink-0 space-y-4">
-          {/* 1. New Chat */}
-          <div>
-            <button
-              type="button"
-              onClick={handleNewChat}
-              title={collapsed ? 'New Chat' : undefined}
-              className={[
-                'group relative flex w-full items-center rounded-md text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]',
-                collapsed ? 'justify-center p-2' : 'gap-2.5 px-2.5 py-1.5',
-                !activeConversationId
-                  ? 'bg-[#FCEBDD] font-medium text-[#24231F]'
-                  : 'font-normal text-[#858078] hover:bg-[#E9E6DF]/60 hover:text-[#24231F]',
-              ].join(' ')}
-            >
-              {!activeConversationId && !collapsed && (
-                <span
+        <div className="shrink-0 space-y-5">
+          {/* Primary workspace actions */}
+          <ul className="space-y-1">
+            <li>
+              <button
+                type="button"
+                onClick={handleNewChat}
+                title={collapsed ? 'New Chat' : undefined}
+                className={[
+                  'group relative flex h-9 w-full items-center rounded-lg text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+                  collapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5',
+                  isNewChatActive
+                    ? 'bg-[var(--color-accent-soft)] font-medium text-[var(--color-ink)]'
+                    : 'font-normal text-[#C2C9E2] hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]',
+                ].join(' ')}
+              >
+                {isNewChatActive && !collapsed && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-[var(--color-accent-secondary)]"
+                  />
+                )}
+                <MessageSquarePlus
+                  className={`h-4 w-4 shrink-0 ${
+                    isNewChatActive
+                      ? 'text-[var(--color-accent-secondary)]'
+                      : 'text-[var(--color-muted)] group-hover:text-[var(--color-ink)]'
+                  }`}
                   aria-hidden="true"
-                  className="absolute inset-y-1.5 left-0 w-0.5 rounded-r bg-[#E87936]"
                 />
-              )}
-              <MessageSquarePlus
-                className={`h-4 w-4 shrink-0 ${
-                  !activeConversationId
-                    ? 'text-[#E87936]'
-                    : 'text-[#858078] group-hover:text-[#24231F]'
-                }`}
-                aria-hidden="true"
-              />
-              {!collapsed && <span className="truncate">New Chat</span>}
-            </button>
-          </div>
+                {!collapsed && <span className="truncate">New Chat</span>}
+              </button>
+            </li>
 
-          {/* 2. Knowledge & 3. Platform */}
+            <li>
+              <NavLink
+                to="/agents"
+                onClick={onNavigate}
+                title={collapsed ? 'Agents' : undefined}
+                className={({ isActive }) =>
+                  [
+                    'group relative flex h-9 items-center rounded-lg text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+                    collapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5',
+                    isActive
+                      ? 'bg-[var(--color-accent-soft)] font-medium text-[var(--color-ink)]'
+                      : 'font-normal text-[#C2C9E2] hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]',
+                  ].join(' ')
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && !collapsed && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-[var(--color-accent-secondary)]"
+                      />
+                    )}
+                    <Bot
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive
+                          ? 'text-[var(--color-accent-secondary)]'
+                          : 'text-[var(--color-muted)] group-hover:text-[var(--color-ink)]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {!collapsed && <span className="truncate">Agents</span>}
+                  </>
+                )}
+              </NavLink>
+            </li>
+          </ul>
+
+          {/* Knowledge & Platform sections */}
           {NAV_SECTIONS.map((group) => (
             <div key={group.label}>
               {!collapsed && (
-                <p className="mb-1 px-2 text-[10px] font-medium tracking-wider text-[#858078] uppercase">
+                <p className="mb-1.5 px-2.5 text-[11px] font-semibold tracking-wider text-[var(--color-muted)]/85 uppercase">
                   {group.label}
                 </p>
               )}
-              <ul className="space-y-0.5">
-                {group.items.map(({ to, label, icon: Icon }) => (
+              <ul className="space-y-1">
+                {group.items.map(({ to, label, icon: Icon, planned }) => (
                   <li key={to}>
                     <NavLink
                       to={to}
@@ -186,13 +237,13 @@ export default function Sidebar({
                       title={collapsed ? label : undefined}
                       className={({ isActive }) =>
                         [
-                          'group relative flex items-center rounded-md text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]',
+                          'group relative flex h-9 items-center rounded-lg text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
                           collapsed
-                            ? 'justify-center p-2'
-                            : 'gap-2.5 px-2.5 py-1.5',
+                            ? 'justify-center px-2'
+                            : 'justify-between gap-2 px-2.5',
                           isActive
-                            ? 'bg-[#FCEBDD] font-medium text-[#24231F]'
-                            : 'font-normal text-[#858078] hover:bg-[#E9E6DF]/60 hover:text-[#24231F]',
+                            ? 'bg-[var(--color-accent-soft)] font-medium text-[var(--color-ink)]'
+                            : 'font-normal text-[#C2C9E2] hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]',
                         ].join(' ')
                       }
                     >
@@ -201,19 +252,26 @@ export default function Sidebar({
                           {isActive && !collapsed && (
                             <span
                               aria-hidden="true"
-                              className="absolute inset-y-1.5 left-0 w-0.5 rounded-r bg-[#E87936]"
+                              className="absolute inset-y-2 left-0 w-0.5 rounded-r bg-[var(--color-accent-secondary)]"
                             />
                           )}
-                          <Icon
-                            className={`h-4 w-4 shrink-0 ${
-                              isActive
-                                ? 'text-[#E87936]'
-                                : 'text-[#858078] group-hover:text-[#24231F]'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          {!collapsed && (
-                            <span className="truncate">{label}</span>
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <Icon
+                              className={`h-4 w-4 shrink-0 ${
+                                isActive
+                                  ? 'text-[var(--color-accent-secondary)]'
+                                  : 'text-[var(--color-muted)] group-hover:text-[var(--color-ink)]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {!collapsed && (
+                              <span className="truncate">{label}</span>
+                            )}
+                          </span>
+                          {!collapsed && planned && (
+                            <span className="shrink-0 text-[11px] font-medium text-[var(--color-muted)]">
+                              Planned
+                            </span>
                           )}
                         </>
                       )}
@@ -225,13 +283,13 @@ export default function Sidebar({
           ))}
         </div>
 
-        {/* 4. Recent Conversations (independently scrollable) */}
+        {/* Recent Conversations (independently scrollable) */}
         {!collapsed && (
-          <div className="mt-4 flex min-h-0 flex-1 flex-col border-t border-[#E9E6DF] pt-3">
-            <p className="shrink-0 px-2 text-[10px] font-medium tracking-wider text-[#858078] uppercase">
+          <div className="mt-5 flex min-h-0 flex-1 flex-col pt-2">
+            <p className="shrink-0 px-2.5 text-[11px] font-semibold tracking-wider text-[var(--color-muted)]/85 uppercase">
               Recent Conversations
             </p>
-            <div className="min-h-0 flex-1 overflow-y-auto px-0.5">
+            <div className="mt-1.5 min-h-0 flex-1 overflow-y-auto">
               <ConversationList
                 conversations={conversations}
                 activeId={activeConversationId}
@@ -253,27 +311,27 @@ export default function Sidebar({
         )}
       </nav>
 
-      {/* Bottom user/profile section (UI-only) */}
+      {/* Bottom user/session card */}
       <div
-        className={`shrink-0 border-t border-[#E9E6DF] p-2.5 ${
+        className={`shrink-0 p-2.5 ${
           collapsed ? 'flex justify-center' : ''
         }`}
       >
         <div
-          title={collapsed ? 'Workspace User · Local' : undefined}
-          className={`flex items-center rounded-md ${
-            collapsed ? 'justify-center p-1' : 'gap-2.5 px-1.5 py-1'
+          title={collapsed ? 'Workspace User · Local session' : undefined}
+          className={`flex items-center rounded-lg ${
+            collapsed ? 'justify-center p-1' : 'gap-2.5 px-2.5 py-1.5'
           }`}
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E9E6DF] bg-white text-[11px] font-medium text-[#24231F]">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-elevated)] text-xs font-semibold text-[var(--color-accent-secondary)]">
             U
           </div>
           {!collapsed && (
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-[12px] font-medium text-[#24231F]">
+              <p className="truncate text-xs font-medium text-[var(--color-ink)]">
                 Workspace User
               </p>
-              <p className="truncate text-[11px] text-[#858078]">
+              <p className="truncate text-[11px] text-[var(--color-muted)]">
                 Local session
               </p>
             </div>

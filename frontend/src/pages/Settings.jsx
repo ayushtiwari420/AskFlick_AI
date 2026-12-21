@@ -6,6 +6,8 @@ import {
   MessageSquare,
   SlidersHorizontal,
 } from 'lucide-react'
+import { PrimaryButton } from '../components/common/Button'
+import Card from '../components/common/Card'
 import PageHeader from '../components/common/PageHeader'
 import StatusBadge from '../components/common/StatusBadge'
 
@@ -25,10 +27,10 @@ function ToggleSwitch({ id, checked, onChange, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] ${
+      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
         checked
-          ? 'border-[#E87936] bg-[#E87936]'
-          : 'border-[#E9E6DF] bg-[#F0EEE9]'
+          ? 'border-[var(--color-accent)] bg-[var(--color-accent)]'
+          : 'border-[var(--color-border)] bg-[var(--color-elevated)]'
       }`}
     >
       <span
@@ -43,9 +45,9 @@ function ToggleSwitch({ id, checked, onChange, label }) {
 export default function Settings() {
   const [activeSection, setActiveSection] = useState('general')
 
-  // Local frontend-only preferences state
-  const [workspaceName, setWorkspaceName] = useState('Nexus AI')
-  const [appearance, setAppearance] = useState('Light')
+  // Local frontend-only session preferences (no fake backend persistence)
+  const [workspaceName, setWorkspaceName] = useState('Knovyra')
+  const [appearance, setAppearance] = useState('Dark (Knovyra Indigo)')
   const [language, setLanguage] = useState('English')
 
   const [defaultScope, setDefaultScope] = useState('All documents')
@@ -58,7 +60,7 @@ export default function Settings() {
   const handleSave = (event) => {
     event.preventDefault()
     setSavedNotice(
-      'Preferences updated in local session state (not persisted across browser refresh).',
+      'Preferences updated in local session state only (not persisted across page reloads).',
     )
     setTimeout(() => setSavedNotice(''), 3500)
   }
@@ -67,14 +69,14 @@ export default function Settings() {
     <div className="space-y-6">
       <PageHeader
         title="Settings"
-        description="Configure your workspace and manage application preferences."
+        description="Inspect workspace configuration and manage session-level preferences."
       />
 
       <div className="flex flex-col gap-6 md:flex-row">
         {/* Left-side in-page settings navigation */}
         <nav
           aria-label="Settings sections"
-          className="flex gap-1 overflow-x-auto pb-1 md:w-52 md:shrink-0 md:flex-col md:overflow-visible md:pb-0"
+          className="flex gap-1.5 overflow-x-auto pb-1 md:w-56 md:shrink-0 md:flex-col md:overflow-visible md:pb-0"
         >
           {SETTINGS_SECTIONS.map(({ id, label, icon: Icon }) => {
             const isActive = activeSection === id
@@ -83,15 +85,17 @@ export default function Settings() {
                 key={id}
                 type="button"
                 onClick={() => setActiveSection(id)}
-                className={`inline-flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] ${
+                className={`inline-flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
                   isActive
-                    ? 'bg-[#FCEBDD] font-medium text-[#24231F]'
-                    : 'text-[#858078] hover:bg-[#F0EEE9] hover:text-[#24231F]'
+                    ? 'bg-[var(--color-accent-soft)] font-medium text-[var(--color-ink)] ring-1 ring-inset ring-[var(--color-accent)]/30'
+                    : 'text-[var(--color-muted)] hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]'
                 }`}
               >
                 <Icon
                   className={`h-3.5 w-3.5 shrink-0 ${
-                    isActive ? 'text-[#E87936]' : 'text-[#858078]'
+                    isActive
+                      ? 'text-[var(--color-accent-secondary)]'
+                      : 'text-[var(--color-muted)]'
                   }`}
                   aria-hidden="true"
                 />
@@ -104,24 +108,29 @@ export default function Settings() {
         {/* Main settings content area */}
         <form onSubmit={handleSave} className="min-w-0 flex-1 space-y-4">
           {activeSection === 'general' && (
-            <section className="rounded-lg border border-[#E9E6DF] bg-white">
-              <div className="border-b border-[#E9E6DF] px-5 py-4">
-                <h2 className="text-sm font-semibold text-[#24231F]">General</h2>
-                <p className="mt-0.5 text-xs text-[#858078]">
-                  Basic workspace identity and interface preferences.
-                </p>
+            <Card as="section">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)]/80 px-5 py-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">
+                    General
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                    Basic workspace identity and interface preferences.
+                  </p>
+                </div>
+                <StatusBadge status="planned" label="Session Only" />
               </div>
 
-              <div className="divide-y divide-[#E9E6DF] px-5">
+              <div className="divide-y divide-[var(--color-border)]/70 px-5">
                 <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <label
                       htmlFor="workspace-name"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Workspace name
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Display name for this workspace.
                     </p>
                   </div>
@@ -130,20 +139,20 @@ export default function Settings() {
                     type="text"
                     value={workspaceName}
                     onChange={(e) => setWorkspaceName(e.target.value)}
-                    className="h-8 w-full rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-3 text-xs text-[#24231F] focus:border-[#E87936] focus:bg-white focus:outline-none sm:w-56"
+                    className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-3 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   />
                 </div>
 
                 <div className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <p className="text-xs font-medium text-[#24231F]">
+                    <p className="text-xs font-medium text-[var(--color-ink)]">
                       Workspace type
                     </p>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Deployment scope of this instance.
                     </p>
                   </div>
-                  <span className="text-xs text-[#858078]">
+                  <span className="text-xs text-[var(--color-muted)]">
                     Local Workspace
                   </span>
                 </div>
@@ -152,11 +161,11 @@ export default function Settings() {
                   <div>
                     <label
                       htmlFor="appearance"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Appearance
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Interface color theme.
                     </p>
                   </div>
@@ -164,9 +173,14 @@ export default function Settings() {
                     id="appearance"
                     value={appearance}
                     onChange={(e) => setAppearance(e.target.value)}
-                    className="h-8 w-full rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2.5 text-xs text-[#24231F] focus:border-[#E87936] focus:outline-none sm:w-56"
+                    className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-2.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   >
-                    <option value="Light">Light</option>
+                    <option
+                      value="Dark (Knovyra Indigo)"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      Dark (Knovyra Indigo)
+                    </option>
                   </select>
                 </div>
 
@@ -174,11 +188,11 @@ export default function Settings() {
                   <div>
                     <label
                       htmlFor="language"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Interface language
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Primary language for UI labels.
                     </p>
                   </div>
@@ -186,36 +200,45 @@ export default function Settings() {
                     id="language"
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
-                    className="h-8 w-full rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2.5 text-xs text-[#24231F] focus:border-[#E87936] focus:outline-none sm:w-56"
+                    className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-2.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   >
-                    <option value="English">English</option>
+                    <option
+                      value="English"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      English
+                    </option>
                   </select>
                 </div>
               </div>
-            </section>
+            </Card>
           )}
 
           {activeSection === 'chat' && (
-            <section className="rounded-lg border border-[#E9E6DF] bg-white">
-              <div className="border-b border-[#E9E6DF] px-5 py-4">
-                <h2 className="text-sm font-semibold text-[#24231F]">
-                  Chat Preferences
-                </h2>
-                <p className="mt-0.5 text-xs text-[#858078]">
-                  Default retrieval and composer behavior for new conversations.
-                </p>
+            <Card as="section">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--color-border)]/80 px-5 py-4">
+                <div>
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">
+                    Chat Preferences
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
+                    Default retrieval and composer behavior for new
+                    conversations.
+                  </p>
+                </div>
+                <StatusBadge status="planned" label="Session Only" />
               </div>
 
-              <div className="divide-y divide-[#E9E6DF] px-5">
+              <div className="divide-y divide-[var(--color-border)]/70 px-5">
                 <div className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <label
                       htmlFor="default-scope"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Default document scope
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Documents queried by default in new chats.
                     </p>
                   </div>
@@ -223,9 +246,14 @@ export default function Settings() {
                     id="default-scope"
                     value={defaultScope}
                     onChange={(e) => setDefaultScope(e.target.value)}
-                    className="h-8 w-full rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2.5 text-xs text-[#24231F] focus:border-[#E87936] focus:outline-none sm:w-56"
+                    className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-2.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   >
-                    <option value="All documents">All documents</option>
+                    <option
+                      value="All documents"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      All documents
+                    </option>
                   </select>
                 </div>
 
@@ -233,11 +261,11 @@ export default function Settings() {
                   <div>
                     <label
                       htmlFor="default-topk"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Default retrieval count
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Number of matching chunks retrieved per query.
                     </p>
                   </div>
@@ -245,12 +273,32 @@ export default function Settings() {
                     id="default-topk"
                     value={defaultTopK}
                     onChange={(e) => setDefaultTopK(e.target.value)}
-                    className="h-8 w-full rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2.5 text-xs text-[#24231F] focus:border-[#E87936] focus:outline-none sm:w-56"
+                    className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-2.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   >
-                    <option value="1">1</option>
-                    <option value="3">3</option>
-                    <option value="5">5</option>
-                    <option value="10">10</option>
+                    <option
+                      value="1"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      1
+                    </option>
+                    <option
+                      value="3"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      3
+                    </option>
+                    <option
+                      value="5"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      5
+                    </option>
+                    <option
+                      value="10"
+                      className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                    >
+                      10
+                    </option>
                   </select>
                 </div>
 
@@ -258,11 +306,11 @@ export default function Settings() {
                   <div>
                     <label
                       htmlFor="show-citations"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Show source citations
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Display retrieved document references below answers.
                     </p>
                   </div>
@@ -278,11 +326,11 @@ export default function Settings() {
                   <div>
                     <label
                       htmlFor="enter-to-send"
-                      className="text-xs font-medium text-[#24231F]"
+                      className="text-xs font-medium text-[var(--color-ink)]"
                     >
                       Enter to send message
                     </label>
-                    <p className="text-[11px] text-[#858078]">
+                    <p className="text-[11px] text-[var(--color-muted)]">
                       Press Enter to submit, Shift + Enter for a new line.
                     </p>
                   </div>
@@ -294,102 +342,116 @@ export default function Settings() {
                   />
                 </div>
               </div>
-            </section>
+            </Card>
           )}
 
           {activeSection === 'model' && (
-            <section className="rounded-lg border border-[#E9E6DF] bg-white">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E9E6DF] px-5 py-4">
+            <Card as="section">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)]/80 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#24231F]">
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">
                     Model Configuration
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#858078]">
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                     Read-only view of the active backend inference setup.
                   </p>
                 </div>
                 <StatusBadge status="planned" label="Read-only" />
               </div>
 
-              <dl className="divide-y divide-[#E9E6DF] px-5 text-xs">
+              <dl className="divide-y divide-[var(--color-border)]/70 px-5 text-xs">
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Current provider</dt>
-                  <dd className="font-medium text-[#24231F]">Ollama</dd>
+                  <dt className="text-[var(--color-muted)]">Current provider</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">
+                    Ollama
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Current model</dt>
-                  <dd className="font-medium text-[#24231F]">Qwen 3 (4B)</dd>
+                  <dt className="text-[var(--color-muted)]">Current model</dt>
+                  <dd className="font-mono font-medium text-[var(--color-ink)]">
+                    Qwen 3 (4B)
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Embedding model</dt>
-                  <dd className="font-mono font-medium text-[#24231F]">
+                  <dt className="text-[var(--color-muted)]">Embedding model</dt>
+                  <dd className="font-mono font-medium text-[var(--color-accent-secondary)]">
                     nomic-embed-text
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Runtime</dt>
-                  <dd className="font-medium text-[#24231F]">Local</dd>
+                  <dt className="text-[var(--color-muted)]">Runtime</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">Local</dd>
                 </div>
               </dl>
-            </section>
+            </Card>
           )}
 
           {activeSection === 'storage' && (
-            <section className="rounded-lg border border-[#E9E6DF] bg-white">
-              <div className="flex items-start justify-between gap-3 border-b border-[#E9E6DF] px-5 py-4">
+            <Card as="section">
+              <div className="flex items-start justify-between gap-3 border-b border-[var(--color-border)]/80 px-5 py-4">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#24231F]">
+                  <h2 className="text-sm font-semibold text-[var(--color-ink)]">
                     Data &amp; Storage
                   </h2>
-                  <p className="mt-0.5 text-xs text-[#858078]">
+                  <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                     Storage architecture used by the RAG pipeline.
                   </p>
                 </div>
                 <StatusBadge status="planned" label="Read-only" />
               </div>
 
-              <dl className="divide-y divide-[#E9E6DF] px-5 text-xs">
+              <dl className="divide-y divide-[var(--color-border)]/70 px-5 text-xs">
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Storage mode</dt>
-                  <dd className="font-medium text-[#24231F]">Local</dd>
+                  <dt className="text-[var(--color-muted)]">Storage mode</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">Local</dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Document format</dt>
-                  <dd className="font-medium text-[#24231F]">PDF</dd>
+                  <dt className="text-[var(--color-muted)]">Document format</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">PDF</dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Maximum upload size</dt>
-                  <dd className="font-medium text-[#24231F]">10 MB</dd>
+                  <dt className="text-[var(--color-muted)]">
+                    Maximum upload size
+                  </dt>
+                  <dd className="font-mono font-medium text-[var(--color-ink)]">
+                    10 MB
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Vector database</dt>
-                  <dd className="font-medium text-[#24231F]">ChromaDB</dd>
+                  <dt className="text-[var(--color-muted)]">Vector database</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">
+                    ChromaDB
+                  </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[#858078]">Metadata database</dt>
-                  <dd className="font-medium text-[#24231F]">SQLite</dd>
+                  <dt className="text-[var(--color-muted)]">
+                    Metadata database
+                  </dt>
+                  <dd className="font-medium text-[var(--color-ink)]">
+                    SQLite
+                  </dd>
                 </div>
               </dl>
-            </section>
+            </Card>
           )}
 
           {/* Save bar for editable preference sections */}
           {(activeSection === 'general' || activeSection === 'chat') && (
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="min-h-[20px] text-xs text-[#24231F]">
+              <div className="min-h-[20px] text-xs">
                 {savedNotice && (
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-success-ink)]">
+                    <CheckCircle2
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{savedNotice}</span>
                   </span>
                 )}
               </div>
-              <button
-                type="submit"
-                className="inline-flex items-center rounded-md bg-[#E87936] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#CF6429] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
-              >
-                Save Preferences
-              </button>
+              <PrimaryButton type="submit" size="md">
+                Apply to Session
+              </PrimaryButton>
             </div>
           )}
         </form>

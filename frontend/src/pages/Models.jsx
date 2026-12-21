@@ -20,16 +20,20 @@ export default function Models() {
         >
           <dl className="grid gap-4 text-xs sm:grid-cols-3">
             <div>
-              <dt className="text-[#858078]">Active Model</dt>
-              <dd className="mt-1 font-medium text-[#24231F]">qwen3:4b</dd>
+              <dt className="text-[var(--color-muted)]">Active Model</dt>
+              <dd className="mt-1 font-mono font-medium text-[var(--color-ink)]">
+                qwen3:4b
+              </dd>
             </div>
             <div>
-              <dt className="text-[#858078]">Deployment</dt>
-              <dd className="mt-1 font-medium text-[#24231F]">Local Ollama</dd>
+              <dt className="text-[var(--color-muted)]">Deployment</dt>
+              <dd className="mt-1 font-medium text-[var(--color-ink)]">
+                Local Ollama
+              </dd>
             </div>
             <div>
-              <dt className="text-[#858078]">Model Switching</dt>
-              <dd className="mt-1 text-[#858078]">
+              <dt className="text-[var(--color-muted)]">Model Switching</dt>
+              <dd className="mt-1 text-[var(--color-muted)]">
                 Managed in backend configuration
               </dd>
             </div>
@@ -43,8 +47,9 @@ export default function Models() {
           status="planned"
           statusLabel="Planned"
         >
-          <p className="text-xs text-[#858078]">
-            Provider selection and runtime endpoint configuration will be available once backend multi-provider routing is implemented.
+          <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+            Provider selection and runtime endpoint configuration will be
+            available once backend multi-provider routing is implemented.
           </p>
         </ConfigurationPanel>
 
@@ -55,8 +60,9 @@ export default function Models() {
           status="planned"
           statusLabel="Planned"
         >
-          <p className="text-xs text-[#858078]">
-            API credentials and provider secrets will be managed exclusively on the backend, never exposed in browser code.
+          <p className="text-xs leading-relaxed text-[var(--color-muted)]">
+            API credentials and provider secrets will be managed exclusively on
+            the backend, never exposed in browser code.
           </p>
         </ConfigurationPanel>
       </div>

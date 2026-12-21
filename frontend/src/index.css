@@ -1,40 +1,104 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #F8F7F4;
-  --color-sidebar: #F0EEE9;
-  --color-surface: #FFFFFF;
-  --color-ink: #24231F;
-  --color-muted: #858078;
-  --color-border: #E9E6DF;
-  --color-accent: #E87936;
-  --color-accent-hover: #CF6429;
-  --color-accent-soft: #FCEBDD;
+  /* Core Surfaces */
+  --color-canvas: #080B17;
+  --color-outer: #10152A;
+  --color-sidebar: #10152A;
+  --color-surface: #151B30;
+  --color-elevated: #1E2540;
+
+  /* Accents */
+  --color-accent: #7568E8;
+  --color-accent-hover: #6355DC;
+  --color-accent-secondary: #A69AFF;
+  --color-accent-soft: rgba(117, 104, 232, 0.14);
+
+  /* Typography & Borders */
+  --color-ink: #F3F4FC;
+  --color-muted: #AAB3D0;
+  --color-border: #262E4A;
+  --color-border-subtle: rgba(38, 46, 74, 0.65);
+
+  /* Semantic Status Tokens */
+  --color-success: #10B981;
+  --color-success-soft: rgba(16, 185, 129, 0.14);
+  --color-success-ink: #6EE7B7;
+  --color-warning: #F59E0B;
+  --color-warning-soft: rgba(245, 158, 11, 0.14);
+  --color-warning-ink: #FCD34D;
+  --color-error: #EF4444;
+  --color-error-soft: rgba(239, 68, 68, 0.14);
+  --color-error-ink: #FCA5A5;
+  --color-unavailable: #64748B;
+  --color-unavailable-soft: rgba(100, 116, 139, 0.16);
+  --color-unavailable-ink: #CBD5E1;
+
+  /* Fonts */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 @layer base {
   :root {
     font-family: var(--font-sans);
-    color-scheme: light;
-    background-color: #F8F7F4;
-    color: #24231F;
+    color-scheme: dark;
+    background-color: var(--color-outer);
+    color: var(--color-ink);
   }
 
   body {
     margin: 0;
-    background-color: #F8F7F4;
-    color: #24231F;
-    line-height: 1.5;
+    background-color: var(--color-outer);
+    color: var(--color-ink);
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
+
+  /* Subtle dark scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #3E486E;
+  }
+}
+
+/* Subtle workspace lighting */
+.knovyra-welcome-glow {
+  background: radial-gradient(
+    ellipse 55% 42% at 50% 34%,
+    rgba(117, 104, 232, 0.08) 0%,
+    rgba(166, 154, 255, 0.025) 45%,
+    transparent 72%
+  );
+}
+
+.knovyra-surface {
+  background-color: rgba(21, 27, 48, 0.92);
 }
 
 /* Mobile navigation drawer using native <dialog> top-layer + scroll-snap */
 .nav-drawer {
-  --drawer-width: min(250px, 82dvw, 100dvw - 24px);
+  --drawer-width: min(268px, 84dvw, 100dvw - 24px);
   --drawer-backdrop: 0;
   inset: 0;
   width: auto;
@@ -49,8 +113,8 @@
 }
 
 .nav-drawer::backdrop {
-  background: #24231F;
-  opacity: calc(var(--drawer-backdrop) * 0.35);
+  background: #04060E;
+  opacity: calc(var(--drawer-backdrop) * 0.65);
 }
 
 .nav-drawer-scroller {

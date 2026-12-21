@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Server,
 } from 'lucide-react'
+import { SecondaryButton } from '../components/common/Button'
+import Card from '../components/common/Card'
 import EmptyState from '../components/common/EmptyState'
 import ErrorBanner from '../components/common/ErrorBanner'
 import PageHeader from '../components/common/PageHeader'
@@ -84,7 +86,7 @@ export default function SystemHealth() {
       if (!mountedRef.current || reqId !== requestSeqRef.current) return
       setError(
         err.message ||
-          'Unable to reach the backend health endpoint. Verify FastAPI is running.',
+          'Unable to reach GET /system/health. Verify FastAPI is running and the route is registered.',
       )
       setHealth((prev) => {
         if (prev) setIsStale(true)
@@ -115,7 +117,7 @@ export default function SystemHealth() {
         if (!mountedRef.current || reqId !== requestSeqRef.current) return
         setError(
           err.message ||
-            'Unable to reach the backend health endpoint. Verify FastAPI is running.',
+            'Unable to reach GET /system/health. Verify FastAPI is running and the route is registered.',
         )
         setHealth((prev) => {
           if (prev) setIsStale(true)
@@ -182,8 +184,10 @@ export default function SystemHealth() {
       description:
         services?.sqlite?.message ||
         'Document metadata and ingestion status store.',
-      status: services?.sqlite?.status || 'planned',
-      statusLabel: services?.sqlite?.status || (isInitialLoading ? 'Checking' : 'Not connected'),
+      status: services?.sqlite?.status || (error ? 'unavailable' : 'planned'),
+      statusLabel:
+        services?.sqlite?.status ||
+        (isInitialLoading ? 'Checking' : error ? 'Unavailable' : 'Not connected'),
       meta: services?.sqlite
         ? `Latency: ${formatLatency(services.sqlite.latency_ms)}`
         : 'Latency: —',
@@ -195,8 +199,11 @@ export default function SystemHealth() {
       description:
         services?.chromadb?.message ||
         'Vector index for semantic chunk retrieval.',
-      status: services?.chromadb?.status || 'planned',
-      statusLabel: services?.chromadb?.status || (isInitialLoading ? 'Checking' : 'Not connected'),
+      status:
+        services?.chromadb?.status || (error ? 'unavailable' : 'planned'),
+      statusLabel:
+        services?.chromadb?.status ||
+        (isInitialLoading ? 'Checking' : error ? 'Unavailable' : 'Not connected'),
       meta: services?.chromadb
         ? `Chunks: ${services.chromadb.total_chunks ?? '—'} · Latency: ${formatLatency(services.chromadb.latency_ms)}`
         : 'Latency: —',
@@ -207,8 +214,10 @@ export default function SystemHealth() {
       icon: Cpu,
       description:
         services?.ollama?.message || 'Local Ollama language model runtime.',
-      status: services?.ollama?.status || 'planned',
-      statusLabel: services?.ollama?.status || (isInitialLoading ? 'Checking' : 'Not connected'),
+      status: services?.ollama?.status || (error ? 'unavailable' : 'planned'),
+      statusLabel:
+        services?.ollama?.status ||
+        (isInitialLoading ? 'Checking' : error ? 'Unavailable' : 'Not connected'),
       meta: services?.ollama
         ? [
             services.ollama.provider,
@@ -267,41 +276,39 @@ export default function SystemHealth() {
         title="System Health"
         description="Monitor application services, document integrity, and storage components."
         actions={
-          <button
-            type="button"
+          <SecondaryButton
+            size="sm"
             onClick={() => fetchHealth({ isManual: true })}
             disabled={isInitialLoading || isRefreshing}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-white px-3 py-1.5 text-xs font-medium text-[#24231F] transition-colors hover:bg-[#F0EEE9] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
           >
             <RefreshCw
-              className={`h-3.5 w-3.5 text-[#858078] ${
+              className={`h-3.5 w-3.5 text-[var(--color-muted)] ${
                 isInitialLoading || isRefreshing ? 'animate-spin' : ''
               }`}
               aria-hidden="true"
             />
             <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
-          </button>
+          </SecondaryButton>
         }
       />
 
       {/* Overall status summary bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E9E6DF] bg-white px-4 py-3">
-        <div className="flex items-center gap-2.5 text-xs">
-          <Info
-            className="h-4 w-4 shrink-0 text-[#E87936]"
-            aria-hidden="true"
-          />
+      <Card className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
+        <div className="flex items-center gap-3 text-xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-accent)]/30 bg-[var(--color-accent-soft)] text-[var(--color-accent-secondary)]">
+            <Info className="h-4 w-4" aria-hidden="true" />
+          </div>
           <div>
-            <span className="font-medium text-[#24231F]">
+            <span className="font-semibold text-[var(--color-ink)]">
               Overall status: {overallLabel}
             </span>
             {health?.last_checked && (
-              <span className="ml-2 text-[#858078]">
+              <span className="ml-2 text-[var(--color-muted)]">
                 · Last checked {formatTimestamp(health.last_checked)}
               </span>
             )}
             {overallStatus === 'degraded' && (
-              <span className="ml-2 text-amber-700">
+              <span className="ml-2 text-[var(--color-warning-ink)]">
                 · Document integrity issues detected
               </span>
             )}
@@ -309,73 +316,75 @@ export default function SystemHealth() {
         </div>
 
         <div className="flex items-center gap-2">
-          {isStale && (
-            <StatusBadge status="degraded" label="Stale data" />
-          )}
+          {isStale && <StatusBadge status="degraded" label="Stale data" />}
           <StatusBadge
             status={overallStatus || (error ? 'unavailable' : 'planned')}
             label={overallLabel}
           />
         </div>
-      </div>
+      </Card>
 
       {/* Connection / API error banner */}
       {error && (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <ErrorBanner
             title={
               isStale
                 ? 'Refresh failed — showing last successful health check'
-                : 'Backend health check unavailable'
+                : 'Backend health endpoint unavailable'
             }
             message={error}
           />
           <div>
-            <button
-              type="button"
+            <SecondaryButton
+              size="sm"
               onClick={() => fetchHealth({ isManual: true })}
               disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-white px-3 py-1.5 text-xs font-medium text-[#24231F] transition-colors hover:bg-[#F0EEE9] disabled:opacity-50"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>Retry</span>
-            </button>
+            </SecondaryButton>
           </div>
         </div>
       )}
 
       {/* System Services */}
       <section className="space-y-3">
-        <h2 className="text-xs font-medium tracking-wider text-[#858078] uppercase">
+        <h2 className="text-xs font-semibold tracking-wider text-[var(--color-muted)] uppercase">
           System Services
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3.5 sm:grid-cols-2">
           {serviceCards.map(
-            ({ key, name, icon: Icon, description, status, statusLabel, meta }) => (
-              <div
-                key={key}
-                className="rounded-lg border border-[#E9E6DF] bg-white p-4"
-              >
+            ({
+              key,
+              name,
+              icon: Icon,
+              description,
+              status,
+              statusLabel,
+              meta,
+            }) => (
+              <Card key={key} className="p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E9E6DF] bg-[#F8F7F4] text-[#858078]">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-elevated)] text-[var(--color-accent-secondary)]">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
-                      <h3 className="text-sm font-medium text-[#24231F]">
+                      <h3 className="text-sm font-semibold text-[var(--color-ink)]">
                         {name}
                       </h3>
-                      <p className="mt-0.5 text-xs text-[#858078]">
+                      <p className="mt-0.5 text-xs text-[var(--color-muted)]">
                         {description}
                       </p>
                     </div>
                   </div>
                   <StatusBadge status={status} label={statusLabel} />
                 </div>
-                <p className="mt-3 border-t border-[#E9E6DF] pt-2.5 text-[11px] text-[#858078]">
+                <p className="mt-3.5 border-t border-[var(--color-border)]/80 pt-2.5 font-mono text-[11px] text-[var(--color-muted)]">
                   {meta}
                 </p>
-              </div>
+              </Card>
             ),
           )}
         </div>
@@ -383,20 +392,19 @@ export default function SystemHealth() {
 
       {/* Document Integrity */}
       <section className="space-y-3">
-        <h2 className="text-xs font-medium tracking-wider text-[#858078] uppercase">
+        <h2 className="text-xs font-semibold tracking-wider text-[var(--color-muted)] uppercase">
           Document Integrity
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {integrityMetrics.map((metric) => (
-            <div
-              key={metric.label}
-              className="rounded-lg border border-[#E9E6DF] bg-white px-4 py-3.5"
-            >
-              <p className="text-xs text-[#858078]">{metric.label}</p>
-              <p className="mt-1 text-lg font-semibold text-[#24231F]">
+            <Card key={metric.label} className="px-4 py-4">
+              <p className="text-xs text-[var(--color-muted)]">
+                {metric.label}
+              </p>
+              <p className="mt-1.5 font-mono text-xl font-semibold text-[var(--color-ink)]">
                 {metric.value}
               </p>
-            </div>
+            </Card>
           ))}
         </div>
       </section>
@@ -404,32 +412,30 @@ export default function SystemHealth() {
       {/* Storage Overview */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-xs font-medium tracking-wider text-[#858078] uppercase">
+          <h2 className="text-xs font-semibold tracking-wider text-[var(--color-muted)] uppercase">
             Storage
           </h2>
           {storage && (
-            <span className="text-xs text-[#858078]">
+            <span className="font-mono text-xs text-[var(--color-muted)]">
               Total: {formatBytes(storage.total_storage_size_bytes)}
             </span>
           )}
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3.5 md:grid-cols-3">
           {storageComponents.map(({ name, type, icon: Icon, bytes }) => (
-            <div
-              key={name}
-              className="rounded-lg border border-[#E9E6DF] bg-white p-4"
-            >
+            <Card key={name} className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <Icon
-                    className="h-4 w-4 shrink-0 text-[#858078]"
-                    aria-hidden="true"
-                  />
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--color-border)] bg-[var(--color-elevated)] text-[var(--color-muted)]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </div>
                   <div>
-                    <h3 className="text-xs font-semibold text-[#24231F]">
+                    <h3 className="text-xs font-semibold text-[var(--color-ink)]">
                       {name}
                     </h3>
-                    <p className="text-[11px] text-[#858078]">{type}</p>
+                    <p className="text-[11px] text-[var(--color-muted)]">
+                      {type}
+                    </p>
                   </div>
                 </div>
                 <StatusBadge
@@ -439,49 +445,54 @@ export default function SystemHealth() {
                       ? 'Available'
                       : isInitialLoading
                         ? 'Checking'
-                        : 'Not connected'
+                        : 'Unavailable'
                   }
                 />
               </div>
-              <div className="mt-3 flex items-center justify-between border-t border-[#E9E6DF] pt-2.5 text-xs">
-                <span className="text-[#858078]">Size</span>
-                <span className="font-medium text-[#24231F]">
+              <div className="mt-3.5 flex items-center justify-between border-t border-[var(--color-border)]/80 pt-2.5 text-xs">
+                <span className="text-[var(--color-muted)]">Size</span>
+                <span className="font-mono font-medium text-[var(--color-ink)]">
                   {isInitialLoading && !health ? '—' : formatBytes(bytes)}
                 </span>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       </section>
 
       {/* Diagnostics Table */}
       <section className="space-y-3">
-        <h2 className="text-xs font-medium tracking-wider text-[#858078] uppercase">
+        <h2 className="text-xs font-semibold tracking-wider text-[var(--color-muted)] uppercase">
           Diagnostics {health ? `(${issues.length})` : ''}
         </h2>
-        <div className="overflow-hidden rounded-lg border border-[#E9E6DF] bg-white">
+        <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E9E6DF] bg-[#F8F7F4] text-[11px] font-medium tracking-wider text-[#858078] uppercase">
-                  <th className="px-4 py-2.5">Component</th>
-                  <th className="px-4 py-2.5">Check</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  <th className="px-4 py-2.5">Details</th>
+                <tr className="border-b border-[var(--color-border)] bg-[var(--color-sidebar)]/80 text-[11px] font-semibold tracking-wider text-[var(--color-muted)] uppercase">
+                  <th className="px-4 py-3">Component</th>
+                  <th className="px-4 py-3">Check</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">Details</th>
                 </tr>
               </thead>
               {issues.length > 0 && (
-                <tbody className="divide-y divide-[#E9E6DF]">
+                <tbody className="divide-y divide-[var(--color-border)]/70">
                   {issues.map((item, idx) => (
                     <tr
                       key={`${item.document_id || 'doc'}-${item.issue || item.check || 'issue'}-${idx}`}
-                      className="transition-colors hover:bg-[#F8F7F4]"
+                      className="transition-colors hover:bg-[var(--color-elevated)]/45"
                     >
-                      <td className="px-4 py-3 text-xs font-medium text-[#24231F]">
-                        {item.filename || item.component || item.document_id || 'Unknown'}
+                      <td className="px-4 py-3 text-xs font-medium text-[var(--color-ink)]">
+                        {item.filename ||
+                          item.component ||
+                          item.document_id ||
+                          'Unknown'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#858078]">
-                        {String(item.issue || item.check || 'integrity_check').replace(/_/g, ' ')}
+                      <td className="px-4 py-3 text-xs text-[var(--color-muted)]">
+                        {String(
+                          item.issue || item.check || 'integrity_check',
+                        ).replace(/_/g, ' ')}
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge
@@ -489,7 +500,7 @@ export default function SystemHealth() {
                           label={item.status || 'Issue'}
                         />
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#858078]">
+                      <td className="px-4 py-3 text-xs text-[var(--color-muted)]">
                         {item.message || item.details || '—'}
                       </td>
                     </tr>
@@ -522,7 +533,7 @@ export default function SystemHealth() {
               )}
             </div>
           )}
-        </div>
+        </Card>
       </section>
     </div>
   )
