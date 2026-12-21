@@ -1,7 +1,7 @@
-from rag_agent.text_splitter import split_document
 from pathlib import Path
 
 from app.services.pdf_info_extracter import extract_pdf_text
+from app.services.text_splitter import split_document
 from app.services.embedding_service import generate_chunks_embeddings
 from app.services.vector_store import (
     add_documents,

@@ -1,14 +1,12 @@
 
-from pathlib import Path
-
+from app.core.config import settings
 from app.services.document_registry import list_document_records
 from app.services.vector_store import (
     list_documents as list_indexed_documents
 )
 
 
-BACKEND_DIR = Path(__file__).resolve().parents[2]
-STORAGE_DIR = BACKEND_DIR / "storage"
+STORAGE_DIR = settings.STORAGE_DIR
 
 
 def inspect_document_health():
