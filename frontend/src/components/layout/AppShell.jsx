@@ -104,11 +104,11 @@ export default function AppShell({
   const toggleCollapse = () => setIsCollapsed((prev) => !prev)
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-[#F8F7F4] text-[#24231F]">
-      {/* Tablet & Desktop persistent sidebar */}
+    <div className="flex h-dvh overflow-hidden bg-[var(--color-outer)] text-[var(--color-ink)]">
+      {/* External left navigation sidebar (desktop/tablet) */}
       <aside
-        className={`hidden transition-[width] duration-150 md:flex md:h-dvh md:shrink-0 md:flex-col ${
-          isCollapsed ? 'md:w-[60px]' : 'md:w-[240px]'
+        className={`hidden transition-[width] duration-200 ease-out md:flex md:h-dvh md:shrink-0 md:flex-col ${
+          isCollapsed ? 'md:w-[60px]' : 'md:w-[248px]'
         }`}
       >
         <Sidebar collapsed={isCollapsed} onToggleCollapse={toggleCollapse} />
@@ -129,7 +129,7 @@ export default function AppShell({
         </div>
       </dialog>
 
-      {/* Main workspace column */}
+      {/* Right outer column: external header + enclosed main workspace panel */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Header
           section={section}
@@ -142,15 +142,18 @@ export default function AppShell({
           onNewChat={onNewChat}
         />
 
-        {fullHeight ? (
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
-            {children}
-          </main>
-        ) : (
-          <main className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-8">
-            <div className="mx-auto w-full max-w-5xl">{children}</div>
-          </main>
-        )}
+        {/* Enclosed rectangular main workspace panel */}
+        <div className="mx-2.5 mb-2.5 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-[var(--color-canvas)] shadow-lg shadow-black/30 md:ml-0 md:mr-2.5 md:mb-2.5">
+          {fullHeight ? (
+            <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto">
+              {children}
+            </main>
+          ) : (
+            <main className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-7">
+              <div className="mx-auto w-full max-w-5xl">{children}</div>
+            </main>
+          )}
+        </div>
       </div>
     </div>
   )

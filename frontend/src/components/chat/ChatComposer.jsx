@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import {
   ArrowUp,
   Cpu,
@@ -24,14 +25,15 @@ export default function ChatComposer({
   placeholder = 'Ask anything about your documents...',
 }) {
   const textareaRef = useRef(null)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState(false)
 
   const indexedDocuments = documents.filter((doc) => doc.status === 'indexed')
+  const hasInput = Boolean(value.trim())
 
   const handleKeyDown = (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
-      if (value.trim() && !isSending) {
+      if (hasInput && !isSending) {
         onSend?.()
       }
     }
@@ -47,12 +49,12 @@ export default function ChatComposer({
   }
 
   const handleAttachClick = () => {
-    setNotice('Upload PDFs on the Documents page to add them to your scope.')
-    setTimeout(() => setNotice(''), 3000)
+    setNotice(true)
+    setTimeout(() => setNotice(false), 4000)
   }
 
   return (
-    <div className="rounded-xl border border-[#E9E6DF] bg-white p-3 transition-colors focus-within:border-[#858078]/60">
+    <div className="rounded-xl border border-[var(--color-border)] bg-[#12172B] p-3.5 shadow-md shadow-black/25 transition-all focus-within:border-[var(--color-accent)]/75 focus-within:ring-2 focus-within:ring-[var(--color-accent)]/15">
       <textarea
         ref={textareaRef}
         rows={2}
@@ -62,39 +64,60 @@ export default function ChatComposer({
         disabled={isSending}
         aria-label="Message input"
         placeholder={placeholder}
-        className="max-h-[180px] w-full resize-none bg-transparent px-1 py-1 text-sm leading-relaxed text-[#24231F] placeholder:text-[#858078] focus:outline-none disabled:opacity-60"
+        className="max-h-[180px] w-full resize-none bg-transparent px-1 py-1 text-[14px] leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-muted)]/65 focus:outline-none disabled:opacity-60"
       />
 
       {notice && (
-        <p className="mt-1 px-1 text-[11px] text-[#858078]">{notice}</p>
+        <p className="mt-1.5 px-1 text-xs text-[var(--color-muted)]">
+          Upload PDFs on the{' '}
+          <Link
+            to="/documents"
+            className="font-medium text-[var(--color-accent-secondary)] underline underline-offset-2 hover:text-[var(--color-ink)]"
+          >
+            Documents page
+          </Link>{' '}
+          to add them to your retrieval scope.
+        </p>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#E9E6DF] pt-2.5">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)]/70 pt-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={handleAttachClick}
             disabled={isSending}
             title="Upload PDFs on the Documents page"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-[#858078] transition-colors hover:bg-[#F0EEE9] hover:text-[#24231F] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-2.5 text-xs text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           >
             <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Attach PDF</span>
           </button>
 
           {/* Document scope selector */}
-          <div className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2 text-xs text-[#24231F]">
-            <FileText className="h-3.5 w-3.5 text-[#858078]" aria-hidden="true" />
+          <div className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]/45">
+            <FileText
+              className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent-secondary)]"
+              aria-hidden="true"
+            />
             <select
               aria-label="Document scope"
               value={selectedDocumentId || ''}
               disabled={isSending}
               onChange={(e) => onSelectDocument?.(e.target.value || null)}
-              className="max-w-[160px] bg-transparent text-xs text-[#24231F] focus:outline-none disabled:opacity-60"
+              className="max-w-[160px] bg-transparent text-xs text-[var(--color-ink)] focus:outline-none disabled:opacity-60"
             >
-              <option value="">All documents</option>
+              <option
+                value=""
+                className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+              >
+                All documents
+              </option>
               {indexedDocuments.map((doc) => (
-                <option key={doc.document_id} value={doc.document_id}>
+                <option
+                  key={doc.document_id}
+                  value={doc.document_id}
+                  className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                >
                   {doc.filename}
                 </option>
               ))}
@@ -102,9 +125,9 @@ export default function ChatComposer({
           </div>
 
           {/* Retrieval top_k selector */}
-          <div className="inline-flex h-7 items-center gap-1 rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2 text-xs text-[#24231F]">
+          <div className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]/45">
             <SlidersHorizontal
-              className="h-3 w-3 text-[#858078]"
+              className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted)]"
               aria-hidden="true"
             />
             <select
@@ -112,10 +135,14 @@ export default function ChatComposer({
               value={topK}
               disabled={isSending}
               onChange={(e) => onTopKChange?.(Number(e.target.value))}
-              className="bg-transparent text-xs text-[#24231F] focus:outline-none disabled:opacity-60"
+              className="bg-transparent text-xs text-[var(--color-ink)] focus:outline-none disabled:opacity-60"
             >
               {TOP_K_OPTIONS.map((k) => (
-                <option key={k} value={k}>
+                <option
+                  key={k}
+                  value={k}
+                  className="bg-[var(--color-surface)] text-[var(--color-ink)]"
+                >
                   Top {k}
                 </option>
               ))}
@@ -125,7 +152,7 @@ export default function ChatComposer({
           {/* Model indicator (informational) */}
           <div
             title="Active backend model"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2 text-xs text-[#858078]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--color-border)]/75 bg-[var(--color-canvas)]/60 px-2.5 text-xs text-[var(--color-muted)]"
           >
             <Cpu className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Qwen 3 (4B)</span>
@@ -138,7 +165,7 @@ export default function ChatComposer({
             onClick={() => onStop?.()}
             title="Stop generating"
             aria-label="Stop generating"
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-[#24231F] px-2.5 text-xs font-medium text-white transition-colors hover:bg-[#24231F]/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--color-error)]/40 bg-[var(--color-error-soft)] px-3 text-xs font-medium text-[var(--color-error-ink)] transition-colors hover:bg-[var(--color-error)]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-error)]"
           >
             <Square className="h-3 w-3 fill-current" aria-hidden="true" />
             <span>Stop</span>
@@ -147,9 +174,13 @@ export default function ChatComposer({
           <button
             type="button"
             onClick={() => onSend?.()}
-            disabled={!value.trim()}
+            disabled={!hasInput}
             aria-label="Send message"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#E87936] text-white transition-colors hover:bg-[#CF6429] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
+              hasInput
+                ? 'bg-[var(--color-accent)] text-white shadow-sm shadow-[var(--color-accent)]/35 hover:bg-[var(--color-accent-hover)] active:scale-95'
+                : 'cursor-not-allowed bg-[var(--color-elevated)] text-[var(--color-muted)] opacity-60'
+            }`}
           >
             <ArrowUp className="h-4 w-4" aria-hidden="true" />
           </button>

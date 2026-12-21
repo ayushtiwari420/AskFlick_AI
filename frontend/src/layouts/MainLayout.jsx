@@ -4,7 +4,7 @@ import { useChatSession } from '../hooks/useChatSession'
 
 const ROUTE_META = {
   '/': { section: 'Chat', title: 'New Chat', fullHeight: true },
-  '/agents': { section: 'Agents', title: 'My Agents' },
+  '/agents': { section: 'Agents', title: 'Agents' },
   '/agents/new': { section: 'Agents', title: 'Create Agent' },
   '/documents': { section: 'Knowledge', title: 'Documents' },
   '/knowledge-bases': { section: 'Knowledge', title: 'Knowledge Bases' },
