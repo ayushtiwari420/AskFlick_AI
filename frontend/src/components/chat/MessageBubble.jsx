@@ -5,8 +5,8 @@ import {
   Bot,
   Check,
   Copy,
+  FileText,
   Loader2,
-  RotateCcw,
   User,
 } from 'lucide-react'
 import { MarkdownContent } from '../../utils/markdown'
@@ -18,7 +18,7 @@ const STAGE_LABELS = {
   saving: 'Saving your conversation...',
 }
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, showCitations = true }) {
   const [copied, setCopied] = useState(false)
   const isUser = message.role === 'user'
 
@@ -36,11 +36,11 @@ export default function MessageBubble({ message }) {
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="flex max-w-[85%] items-start gap-2.5 sm:max-w-[75%]">
-          <div className="rounded-xl border border-[#E9E6DF] bg-[#F0EEE9] px-4 py-2.5 text-sm leading-relaxed text-[#24231F]">
+        <div className="flex max-w-[88%] items-start gap-2.5 sm:max-w-[78%]">
+          <div className="rounded-2xl rounded-tr-sm border border-[var(--color-accent)]/25 bg-[var(--color-elevated)] px-4 py-2.5 text-sm leading-relaxed text-[var(--color-ink)] shadow-sm shadow-black/20">
             <p className="whitespace-pre-wrap">{message.content}</p>
           </div>
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#E9E6DF] bg-white text-[#858078]">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-muted)]">
             <User className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
         </div>
@@ -49,7 +49,8 @@ export default function MessageBubble({ message }) {
   }
 
   const sources = Array.isArray(message.sources) ? message.sources : []
-  const isStreaming = message.status === 'streaming'
+  const isStreaming =
+    message.status === 'streaming' || message.status === 'loading'
   const isError = message.status === 'error'
   const statusLabel =
     message.statusMessage ||
@@ -58,17 +59,14 @@ export default function MessageBubble({ message }) {
 
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#FCEBDD] text-[#E87936]">
+      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--color-accent)]/35 bg-[var(--color-accent-soft)] text-[var(--color-accent-secondary)]">
         <Bot className="h-4 w-4" aria-hidden="true" />
       </div>
 
       <div className="min-w-0 max-w-[68ch] flex-1 space-y-3">
         {isStreaming && (
-          <div className="flex items-center gap-2 text-xs text-[#858078]">
-            <Loader2
-              className="h-3.5 w-3.5 animate-spin text-[#E87936]"
-              aria-hidden="true"
-            />
+          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)]/25 bg-[var(--color-accent-soft)] px-3 py-1 text-xs text-[var(--color-accent-secondary)]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
             <span>{statusLabel}</span>
           </div>
         )}
@@ -78,10 +76,10 @@ export default function MessageBubble({ message }) {
         {isError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-900"
+            className="flex items-start gap-2.5 rounded-xl border border-[var(--color-error)]/35 bg-[var(--color-error-soft)] px-3.5 py-2.5 text-xs text-[var(--color-error-ink)]"
           >
             <AlertCircle
-              className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-error)]"
               aria-hidden="true"
             />
             <span>
@@ -91,37 +89,49 @@ export default function MessageBubble({ message }) {
           </div>
         )}
 
-        {sources.length > 0 && (
-          <div className="rounded-lg border border-[#E9E6DF] bg-white p-3">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-wider text-[#858078] uppercase">
+        {showCitations && sources.length > 0 && (
+          <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[var(--color-muted)] uppercase">
               <BookOpen
-                className="h-3.5 w-3.5 text-[#E87936]"
+                className="h-3.5 w-3.5 text-[var(--color-accent-secondary)]"
                 aria-hidden="true"
               />
               <span>Sources ({sources.length})</span>
             </div>
 
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
               {sources.map((src, idx) => (
-                <span
+                <div
                   key={`${src.source_id ?? idx}-${src.chunk_id ?? idx}`}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-2.5 py-1 text-xs text-[#24231F]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[var(--color-border)]/80 bg-[var(--color-canvas)]/70 px-2.5 py-2 text-xs"
                 >
-                  <span className="font-medium text-[#E87936]">
-                    [{src.source_id ?? idx + 1}]
-                  </span>
-                  <span className="max-w-[180px] truncate font-medium">
-                    {src.filename}
-                  </span>
-                  {src.page_number !== undefined && (
-                    <span className="text-[#858078]">p.{src.page_number}</span>
-                  )}
-                  {typeof src.similarity === 'number' && (
-                    <span className="text-[#858078]">
-                      · {Math.round(src.similarity * 100)}%
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded bg-[var(--color-accent-soft)] px-1 font-mono text-[10px] font-semibold text-[var(--color-accent-secondary)]">
+                      {src.source_id ?? idx + 1}
                     </span>
-                  )}
-                </span>
+                    <FileText
+                      className="h-3.5 w-3.5 shrink-0 text-[var(--color-muted)]"
+                      aria-hidden="true"
+                    />
+                    <span
+                      title={src.filename}
+                      className="truncate font-medium text-[var(--color-ink)]"
+                    >
+                      {src.filename}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5 text-[11px] text-[var(--color-muted)]">
+                    {src.page_number !== undefined && (
+                      <span>p.{src.page_number}</span>
+                    )}
+                    {typeof src.similarity === 'number' && (
+                      <span className="rounded bg-[var(--color-elevated)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--color-accent-secondary)]">
+                        {Math.round(src.similarity * 100)}%
+                      </span>
+                    )}
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -132,15 +142,15 @@ export default function MessageBubble({ message }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[#858078] transition-colors hover:bg-[#F0EEE9] hover:text-[#24231F]"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
             >
               {copied ? (
                 <>
                   <Check
-                    className="h-3.5 w-3.5 text-emerald-600"
+                    className="h-3.5 w-3.5 text-[var(--color-success)]"
                     aria-hidden="true"
                   />
-                  <span>Copied</span>
+                  <span className="text-[var(--color-success-ink)]">Copied</span>
                 </>
               ) : (
                 <>
@@ -148,15 +158,6 @@ export default function MessageBubble({ message }) {
                   <span>Copy</span>
                 </>
               )}
-            </button>
-
-            <button
-              type="button"
-              title="Regenerate response (visual control)"
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-[#858078] transition-colors hover:bg-[#F0EEE9] hover:text-[#24231F]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Regenerate</span>
             </button>
           </div>
         )}

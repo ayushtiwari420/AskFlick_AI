@@ -1,5 +1,6 @@
 import { useImperativeHandle, useRef, useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, Upload } from 'lucide-react'
+import { SecondaryButton } from '../common/Button'
 import { uploadDocument } from '../../services/documentService'
 
 const MAX_BYTES = 10 * 1024 * 1024
@@ -110,10 +111,10 @@ export default function FileUploader({ triggerRef, onUploadComplete }) {
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed px-6 py-8 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] ${
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed px-6 py-9 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
           isDragging
-            ? 'border-[#E87936] bg-[#FCEBDD]/50'
-            : 'border-[#E9E6DF] bg-white hover:border-[#E87936]/60 hover:bg-[#FCEBDD]/20'
+            ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
+            : 'border-[var(--color-border)] bg-[var(--color-surface)]/75 hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-elevated)]/55'
         } ${isUploading ? 'pointer-events-none opacity-80' : ''}`}
       >
         <input
@@ -130,10 +131,10 @@ export default function FileUploader({ triggerRef, onUploadComplete }) {
         />
 
         <div
-          className={`mb-3 flex h-10 w-10 items-center justify-center rounded-md transition-colors ${
+          className={`mb-3.5 flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             isDragging
-              ? 'bg-[#E87936] text-white'
-              : 'bg-[#FCEBDD] text-[#E87936]'
+              ? 'border-[var(--color-accent)] bg-[var(--color-accent)] text-white'
+              : 'border-[var(--color-accent)]/30 bg-[var(--color-accent-soft)] text-[var(--color-accent-secondary)]'
           }`}
         >
           {isUploading ? (
@@ -143,62 +144,64 @@ export default function FileUploader({ triggerRef, onUploadComplete }) {
           )}
         </div>
 
-        <h2 className="text-sm font-semibold text-[#24231F]">
+        <h2 className="text-sm font-semibold text-[var(--color-ink)]">
           {isUploading ? 'Uploading and indexing PDF...' : 'Upload your documents'}
         </h2>
-        <p className="mt-1 text-xs text-[#858078]">
+        <p className="mt-1 text-xs text-[var(--color-muted)]">
           {isUploading
             ? 'Extracting text, generating embeddings, and registering in ChromaDB.'
             : 'Drag and drop PDF files here, or browse your computer.'}
         </p>
 
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[#858078]">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-[var(--color-muted)]">
           <span>Supported format: PDF</span>
           <span aria-hidden="true">·</span>
           <span>Maximum file size: 10 MB per file</span>
         </div>
 
-        <button
-          type="button"
+        <SecondaryButton
+          size="sm"
           disabled={isUploading}
           onClick={(e) => {
             e.stopPropagation()
             inputRef.current?.click()
           }}
-          className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-[#F8F7F4] px-3.5 py-1.5 text-xs font-medium text-[#24231F] transition-colors hover:bg-[#F0EEE9] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+          className="mt-4"
         >
           <span>{isUploading ? 'Indexing...' : 'Browse Files'}</span>
-        </button>
+        </SecondaryButton>
       </div>
 
       {feedback && (
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={`flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-xs ${
+          className={`flex items-start gap-2.5 rounded-xl border px-4 py-3 text-xs ${
             feedback.type === 'success'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              ? 'border-[var(--color-success)]/35 bg-[var(--color-success-soft)] text-[var(--color-success-ink)]'
               : feedback.type === 'duplicate'
-                ? 'border-amber-200 bg-amber-50 text-amber-900'
-                : 'border-red-200 bg-red-50 text-red-900'
+                ? 'border-[var(--color-warning)]/35 bg-[var(--color-warning-soft)] text-[var(--color-warning-ink)]'
+                : 'border-[var(--color-error)]/35 bg-[var(--color-error-soft)] text-[var(--color-error-ink)]'
           }`}
         >
           {feedback.type === 'success' ? (
             <CheckCircle2
-              className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-success)]"
               aria-hidden="true"
             />
           ) : (
             <AlertCircle
               className={`mt-0.5 h-4 w-4 shrink-0 ${
                 feedback.type === 'duplicate'
-                  ? 'text-amber-600'
-                  : 'text-red-600'
+                  ? 'text-[var(--color-warning)]'
+                  : 'text-[var(--color-error)]'
               }`}
               aria-hidden="true"
             />
           )}
           <div className="min-w-0">
-            <p className="font-medium">{feedback.message}</p>
+            <p className="font-medium text-[var(--color-ink)]">
+              {feedback.message}
+            </p>
             {feedback.existingId && (
               <p className="mt-0.5 font-mono text-[11px] opacity-85">
                 Existing ID: {feedback.existingId}

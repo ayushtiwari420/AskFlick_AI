@@ -32,7 +32,73 @@ export function applyStreamEvent(
     )
   }
 
-  if (event === 'sources') {
+  if (event === 'agent_started') {
+    return messages.map((m) =>
+      m.id === tempAssistantId
+        ? {
+            ...m,
+            statusStage: 'thinking',
+            statusMessage: data?.agent_name
+              ? `${data.agent_name} is thinking...`
+              : 'Thinking...',
+          }
+        : m,
+    )
+  }
+
+  if (event === 'retrieval_started') {
+    return messages.map((m) =>
+      m.id === tempAssistantId
+        ? {
+            ...m,
+            statusStage: 'searching',
+            statusMessage: 'Searching authorized documents...',
+          }
+        : m,
+    )
+  }
+
+  if (event === 'retrieval_completed') {
+    return messages.map((m) =>
+      m.id === tempAssistantId
+        ? {
+            ...m,
+            statusStage: 'generating',
+            statusMessage: `Synthesizing answer from ${data?.source_count ?? 0} source(s)...`,
+          }
+        : m,
+    )
+  }
+
+  if (event === 'tool_started') {
+    return messages.map((m) =>
+      m.id === tempAssistantId
+        ? {
+            ...m,
+            statusStage: 'tool',
+            statusMessage: data?.tool
+              ? `Running tool: ${data.tool}...`
+              : 'Running tool...',
+          }
+        : m,
+    )
+  }
+
+  if (event === 'tool_completed') {
+    return messages.map((m) =>
+      m.id === tempAssistantId
+        ? {
+            ...m,
+            statusStage: 'generating',
+            statusMessage: data?.tool
+              ? `Completed ${data.tool} — synthesizing answer...`
+              : 'Synthesizing answer...',
+          }
+        : m,
+    )
+  }
+
+  if (event === 'sources' || event === 'citations') {
     return messages.map((m) =>
       m.id === tempAssistantId
         ? {
@@ -54,7 +120,7 @@ export function applyStreamEvent(
     )
   }
 
-  if (event === 'done') {
+  if (event === 'done' || event === 'completed') {
     return messages.map((m) => {
       if (m.id === tempUserId && data?.user_message) {
         return { ...data.user_message, status: 'complete' }

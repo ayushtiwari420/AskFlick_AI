@@ -6,15 +6,17 @@ export default function ErrorBanner({ title = 'Request failed', message }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-900"
+      className="flex items-start gap-3 rounded-xl border border-[var(--color-error)]/35 bg-[var(--color-error-soft)] px-4 py-3 text-xs text-[var(--color-error-ink)]"
     >
       <AlertCircle
-        className="mt-0.5 h-4 w-4 shrink-0 text-red-600"
+        className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-error)]"
         aria-hidden="true"
       />
       <div className="min-w-0">
-        <p className="font-medium">{title}</p>
-        <p className="mt-0.5 text-red-800">{message}</p>
+        <p className="font-semibold text-[var(--color-ink)]">{title}</p>
+        <p className="mt-0.5 leading-relaxed text-[var(--color-error-ink)]">
+          {message}
+        </p>
       </div>
     </div>
   )

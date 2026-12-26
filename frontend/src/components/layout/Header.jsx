@@ -11,8 +11,8 @@ export default function Header({
   onNewChat,
 }) {
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#E9E6DF] bg-[#F8F7F4] px-4 md:px-6">
-      <div className="flex min-w-0 items-center gap-2">
+    <header className="flex h-12 shrink-0 items-center justify-between bg-[var(--color-outer)] px-3 md:px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
         {/* Mobile drawer trigger */}
         <button
           type="button"
@@ -20,7 +20,7 @@ export default function Header({
           aria-label="Open navigation menu"
           aria-expanded={isMobileMenuOpen}
           aria-controls="mobile-nav-drawer"
-          className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E9E6DF] bg-white text-[#24231F] transition-colors hover:bg-[#F0EEE9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] md:hidden"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-ink)] transition-colors hover:bg-[var(--color-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] md:hidden"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -33,7 +33,7 @@ export default function Header({
             title="Expand sidebar"
             aria-label="Expand sidebar"
             aria-expanded={false}
-            className="hidden h-7 w-7 items-center justify-center rounded-md text-[#858078] transition-colors hover:bg-[#F0EEE9] hover:text-[#24231F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936] md:inline-flex"
+            className="hidden h-7 w-7 items-center justify-center rounded-lg text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] md:inline-flex"
           >
             <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -42,20 +42,22 @@ export default function Header({
         {/* Breadcrumb / current page title */}
         <nav
           aria-label="Breadcrumb"
-          className="flex min-w-0 items-center gap-1.5 text-[13px]"
+          className="flex min-w-0 items-center gap-2 text-xs sm:text-[13px]"
         >
           {section && (
             <>
-              <span className="hidden text-[#858078] sm:inline">{section}</span>
+              <span className="hidden font-medium text-[var(--color-muted)] sm:inline">
+                {section}
+              </span>
               <span
-                className="hidden text-[#858078]/60 sm:inline"
+                className="hidden text-[var(--color-muted)]/50 sm:inline"
                 aria-hidden="true"
               >
                 /
               </span>
             </>
           )}
-          <h1 className="truncate text-[13px] font-medium text-[#24231F]">
+          <h1 className="truncate font-semibold text-[var(--color-ink)]">
             {pageTitle}
           </h1>
         </nav>
@@ -67,10 +69,10 @@ export default function Header({
           <button
             type="button"
             onClick={onNewChat}
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[#E9E6DF] bg-white px-2.5 text-xs font-medium text-[#24231F] transition-colors hover:bg-[#F0EEE9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+            className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-ink)] transition-colors hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           >
             <MessageSquarePlus
-              className="h-3.5 w-3.5 text-[#E87936]"
+              className="h-3.5 w-3.5 text-[var(--color-accent-secondary)]"
               aria-hidden="true"
             />
             <span>New Chat</span>

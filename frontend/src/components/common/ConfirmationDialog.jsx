@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { AlertTriangle } from 'lucide-react'
+import { SecondaryButton } from './Button'
 
 export default function ConfirmationDialog({
   open,
@@ -36,22 +37,22 @@ export default function ConfirmationDialog({
       ref={dialogRef}
       onCancel={handleCancel}
       aria-labelledby="confirm-dialog-title"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-lg border border-[#E9E6DF] bg-white p-0 text-[#24231F] backdrop:bg-[#24231F]/40"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-0 text-[var(--color-ink)] shadow-2xl shadow-black/50 backdrop:bg-[#04060E]/70 backdrop:backdrop-blur-xs"
     >
       <div className="p-5">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-red-50 text-red-600">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--color-error)]/30 bg-[var(--color-error-soft)] text-[var(--color-error-ink)]">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
             <h3
               id="confirm-dialog-title"
-              className="text-sm font-semibold text-[#24231F]"
+              className="text-sm font-semibold text-[var(--color-ink)]"
             >
               {title}
             </h3>
             {description && (
-              <p className="mt-1 text-xs leading-relaxed text-[#858078]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--color-muted)]">
                 {description}
               </p>
             )}
@@ -59,19 +60,18 @@ export default function ConfirmationDialog({
         </div>
 
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
+          <SecondaryButton
+            size="sm"
             onClick={onCancel}
             disabled={isConfirming}
-            className="rounded-md border border-[#E9E6DF] bg-white px-3 py-1.5 text-xs font-medium text-[#24231F] transition-colors hover:bg-[#F8F7F4] disabled:opacity-50"
           >
             {cancelLabel}
-          </button>
+          </SecondaryButton>
           <button
             type="button"
             onClick={onConfirm}
             disabled={isConfirming}
-            className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+            className="inline-flex h-8 items-center justify-center rounded-lg bg-[var(--color-error)] px-3 text-xs font-medium text-white transition-colors hover:bg-red-600 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-error)]"
           >
             {isConfirming ? 'Deleting...' : confirmLabel}
           </button>

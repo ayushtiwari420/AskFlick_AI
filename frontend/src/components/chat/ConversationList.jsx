@@ -76,7 +76,7 @@ export default function ConversationList({
 
   if (loading && conversations.length === 0) {
     return (
-      <p className="mt-1.5 text-[12px] text-[#858078]">
+      <p className="mt-2 px-2 text-xs text-[var(--color-muted)]">
         Loading conversations...
       </p>
     )
@@ -84,13 +84,18 @@ export default function ConversationList({
 
   if (error && conversations.length === 0) {
     return (
-      <div className="mt-1.5 space-y-1.5 text-[12px]">
-        <p className="text-red-700">{error}</p>
+      <div className="mx-1.5 mt-1.5 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)]/70 px-2.5 py-2 text-xs">
+        <p className="font-medium text-[var(--color-ink)]">
+          History unavailable
+        </p>
+        <p className="mt-0.5 text-[11px] leading-snug text-[var(--color-muted)]">
+          Could not reach the backend server.
+        </p>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#24231F] hover:underline"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[var(--color-elevated)] px-2 py-1 text-[11px] font-medium text-[var(--color-accent-secondary)] transition-colors hover:bg-[var(--color-accent-soft)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
           >
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
             <span>Retry</span>
@@ -102,7 +107,7 @@ export default function ConversationList({
 
   if (conversations.length === 0) {
     return (
-      <p className="mt-1.5 text-[12px] text-[#858078]/80">
+      <p className="mt-2 px-2 text-xs text-[var(--color-muted)]/75">
         No recent conversations.
       </p>
     )
@@ -113,7 +118,9 @@ export default function ConversationList({
   return (
     <>
       {displayError && (
-        <p className="mt-1.5 text-[11px] text-red-700">{displayError}</p>
+        <p className="mt-1.5 px-2 text-[11px] text-[var(--color-error-ink)]">
+          {displayError}
+        </p>
       )}
 
       <ul className="mt-1.5 space-y-0.5">
@@ -124,7 +131,7 @@ export default function ConversationList({
           if (isEditing) {
             return (
               <li key={conv.id} className="px-1 py-0.5">
-                <div className="flex items-center gap-1 rounded-md border border-[#E87936] bg-white px-1.5 py-1">
+                <div className="flex items-center gap-1 rounded-lg border border-[var(--color-accent)] bg-[var(--color-surface)] px-2 py-1">
                   <input
                     type="text"
                     value={draftTitle}
@@ -140,14 +147,14 @@ export default function ConversationList({
                     disabled={isRenaming}
                     autoFocus
                     aria-label="Conversation title"
-                    className="min-w-0 flex-1 bg-transparent text-[12px] text-[#24231F] focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-xs text-[var(--color-ink)] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => submitRename(conv.id)}
                     disabled={isRenaming}
                     aria-label="Save title"
-                    className="rounded p-0.5 text-emerald-700 hover:bg-emerald-50"
+                    className="rounded p-0.5 text-[var(--color-success-ink)] hover:bg-[var(--color-success-soft)]"
                   >
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -156,7 +163,7 @@ export default function ConversationList({
                     onClick={cancelRename}
                     disabled={isRenaming}
                     aria-label="Cancel rename"
-                    className="rounded p-0.5 text-[#858078] hover:bg-[#F0EEE9]"
+                    className="rounded p-0.5 text-[var(--color-muted)] hover:bg-[var(--color-elevated)]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -168,20 +175,22 @@ export default function ConversationList({
           return (
             <li
               key={conv.id}
-              className={`group flex items-center gap-1 rounded-md pr-1 transition-colors ${
+              className={`group flex items-center gap-1 rounded-lg pr-1 transition-colors ${
                 isActive
-                  ? 'bg-[#FCEBDD] text-[#24231F]'
-                  : 'text-[#858078] hover:bg-[#E9E6DF]/60 hover:text-[#24231F]'
+                  ? 'bg-[var(--color-accent-soft)] text-[var(--color-ink)]'
+                  : 'text-[var(--color-muted)] hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]'
               }`}
             >
               <button
                 type="button"
                 onClick={() => onSelect(conv.id)}
-                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E87936]"
+                className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
               >
                 <MessageSquare
                   className={`h-3.5 w-3.5 shrink-0 ${
-                    isActive ? 'text-[#E87936]' : 'text-[#858078]'
+                    isActive
+                      ? 'text-[var(--color-accent-secondary)]'
+                      : 'text-[var(--color-muted)]'
                   }`}
                   aria-hidden="true"
                 />
@@ -198,7 +207,7 @@ export default function ConversationList({
                   onClick={() => startRename(conv)}
                   aria-label={`Rename ${conv.title}`}
                   title="Rename"
-                  className="rounded p-1 text-[#858078] hover:bg-white/70 hover:text-[#24231F]"
+                  className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-ink)]"
                 >
                   <Pencil className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -207,7 +216,7 @@ export default function ConversationList({
                   onClick={() => setConvToDelete(conv)}
                   aria-label={`Delete ${conv.title}`}
                   title="Delete"
-                  className="rounded p-1 text-[#858078] hover:bg-red-50 hover:text-red-600"
+                  className="rounded p-1 text-[var(--color-muted)] hover:bg-[var(--color-error-soft)] hover:text-[var(--color-error-ink)]"
                 >
                   <Trash2 className="h-3 w-3" aria-hidden="true" />
                 </button>
@@ -224,7 +233,7 @@ export default function ConversationList({
               type="button"
               onClick={onShowMore}
               disabled={loadingMore}
-              className="inline-flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[#858078] transition-colors hover:bg-[#E9E6DF]/60 hover:text-[#24231F] disabled:opacity-60"
+              className="inline-flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)] disabled:opacity-60"
             >
               {loadingMore ? (
                 <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
@@ -237,7 +246,7 @@ export default function ConversationList({
             <button
               type="button"
               onClick={onShowLess}
-              className="inline-flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-[#858078] transition-colors hover:bg-[#E9E6DF]/60 hover:text-[#24231F]"
+              className="inline-flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-[var(--color-muted)] transition-colors hover:bg-[var(--color-elevated)]/70 hover:text-[var(--color-ink)]"
             >
               <ChevronUp className="h-3 w-3" aria-hidden="true" />
               <span>Show less</span>
