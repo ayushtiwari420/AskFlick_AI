@@ -42,6 +42,12 @@ export default function ChatLayout({
   onSelectDocument,
   topK = 3,
   onTopKChange,
+  agents = [],
+  activeAgentId = 'askflick_rag',
+  activeAgent = null,
+  onSelectAgent,
+  enterToSend = true,
+  showCitations = true,
 }) {
   const bottomRef = useRef(null)
   const hasMessages = messages.length > 0
@@ -106,6 +112,11 @@ export default function ChatLayout({
             onSelectDocument={onSelectDocument}
             topK={topK}
             onTopKChange={onTopKChange}
+            agents={agents}
+            activeAgentId={activeAgentId}
+            activeAgent={activeAgent}
+            onSelectAgent={onSelectAgent}
+            enterToSend={enterToSend}
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -149,7 +160,11 @@ export default function ChatLayout({
           )}
 
           {messages.map((msg) => (
-            <MessageBubble key={msg.id} message={msg} />
+            <MessageBubble
+              key={msg.id}
+              message={msg}
+              showCitations={showCitations}
+            />
           ))}
 
           <div ref={bottomRef} />
@@ -170,6 +185,11 @@ export default function ChatLayout({
             onSelectDocument={onSelectDocument}
             topK={topK}
             onTopKChange={onTopKChange}
+            agents={agents}
+            activeAgentId={activeAgentId}
+            activeAgent={activeAgent}
+            onSelectAgent={onSelectAgent}
+            enterToSend={enterToSend}
           />
         </div>
       </div>

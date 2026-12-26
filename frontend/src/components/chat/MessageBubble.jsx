@@ -18,7 +18,7 @@ const STAGE_LABELS = {
   saving: 'Saving your conversation...',
 }
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, showCitations = true }) {
   const [copied, setCopied] = useState(false)
   const isUser = message.role === 'user'
 
@@ -89,7 +89,7 @@ export default function MessageBubble({ message }) {
           </div>
         )}
 
-        {sources.length > 0 && (
+        {showCitations && sources.length > 0 && (
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)]/80 p-3">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[var(--color-muted)] uppercase">
               <BookOpen

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChatContext } from '../hooks/useChatSession'
-import { streamChatMessage } from '../services/chatService'
+import { listAgents, streamAgentMessage } from '../services/agentService'
 import {
   createConversation,
   deleteConversation,
@@ -18,6 +18,30 @@ import {
 
 const INITIAL_VISIBLE_COUNT = 5
 const PAGE_SIZE = 20
+const PREFS_STORAGE_KEY = 'askflick_preferences'
+
+const DEFAULT_PREFERENCES = {
+  defaultTopK: 3,
+  showCitations: true,
+  enterToSend: true,
+}
+
+function loadStoredPreferences() {
+  try {
+    const raw = localStorage.getItem(PREFS_STORAGE_KEY)
+    if (!raw) return DEFAULT_PREFERENCES
+    const parsed = JSON.parse(raw)
+    return {
+      defaultTopK: Number(parsed?.defaultTopK) || 3,
+      showCitations:
+        typeof parsed?.showCitations === 'boolean' ? parsed.showCitations : true,
+      enterToSend:
+        typeof parsed?.enterToSend === 'boolean' ? parsed.enterToSend : true,
+    }
+  } catch {
+    return DEFAULT_PREFERENCES
+  }
+}
 
 function mergeConversationsByUpdated(existing, incoming) {
   const byId = new Map()
@@ -41,6 +65,26 @@ export function ChatProvider({ children }) {
 
   const [activeConversationId, setActiveConversationId] = useState(null)
   const [messages, setMessages] = useState([])
+  const [agents, setAgents] = useState([])
+  const [preferences, setPreferencesState] = useState(loadStoredPreferences)
+  const updatePreferences = useCallback((next) => {
+    setPreferencesState((prev) => {
+      const merged = { ...prev, ...next }
+      try {
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(merged))
+      } catch {
+        // Ignore storage errors
+      }
+      return merged
+    })
+  }, [])
+  const [activeAgentId, setActiveAgentIdState] = useState('askflick_rag')
+  const activeAgentIdRef = useRef('askflick_rag')
+  const setActiveAgentId = useCallback((id) => {
+    const next = id || 'askflick_rag'
+    activeAgentIdRef.current = next
+    setActiveAgentIdState(next)
+  }, [])
 
   const [conversationsLoading, setConversationsLoading] = useState(true)
   const [messagesLoading, setMessagesLoading] = useState(false)
@@ -64,6 +108,21 @@ export function ChatProvider({ children }) {
 
   const activeConversation =
     conversations.find((c) => c.id === activeConversationId) || null
+  const activeAgent =
+    agents.find((a) => a.agent_id === activeAgentId) || agents[0] || null
+
+  const refreshAgents = useCallback(async () => {
+    try {
+      const data = await listAgents()
+      setAgents(data.agents || [])
+    } catch {
+      // Backend may be offline
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshAgents()
+  }, [refreshAgents])
 
   const abortActiveStream = useCallback(({ removeIncomplete = false } = {}) => {
     const active = activeRequestRef.current
@@ -231,6 +290,9 @@ export function ChatProvider({ children }) {
         setConversations((prev) =>
           prev.map((c) => (c.id === convMeta.id ? convMeta : c)),
         )
+        if (convMeta.agent_id) {
+          setActiveAgentId(convMeta.agent_id)
+        }
         setMessages(
           (msgData.messages || []).map((m) => ({
             ...m,
@@ -276,7 +338,7 @@ export function ChatProvider({ children }) {
         }
       }
     },
-    [abortActiveStream, setActiveConversationSafe],
+    [abortActiveStream, setActiveAgentId, setActiveConversationSafe],
   )
 
   const sendMessage = useCallback(
@@ -312,7 +374,7 @@ export function ChatProvider({ children }) {
           creatingRef.current = true
           let created
           try {
-            created = await createConversation('New Chat')
+            created = await createConversation('New Chat', activeAgentIdRef.current)
           } finally {
             creatingRef.current = false
           }
@@ -324,12 +386,16 @@ export function ChatProvider({ children }) {
             return { ok: false, aborted: true }
           }
           targetConversationId = created.id
+          const createdWithAgent = {
+            ...created,
+            agent_id: created.agent_id || activeAgentIdRef.current,
+          }
           activeRequestRef.current = {
             ...activeRequestRef.current,
             conversationId: created.id,
           }
           setConversations((prev) =>
-            mergeConversationsByUpdated(prev, [created]),
+            mergeConversationsByUpdated(prev, [createdWithAgent]),
           )
           setActiveConversationSafe(created.id)
           setMessages([])
@@ -371,11 +437,15 @@ export function ChatProvider({ children }) {
         let streamError = null
         let completedDone = false
 
-        await streamChatMessage({
+        const targetAgentId =
+          activeConversation?.agent_id || activeAgentIdRef.current || 'askflick_rag'
+
+        await streamAgentMessage({
+          agentId: targetAgentId,
           query: cleanQuery,
           conversation_id: targetConversationId,
-          top_k,
           document_id,
+          top_k,
           signal: controller.signal,
           onEvent: (event, data) => {
             if (
@@ -389,7 +459,7 @@ export function ChatProvider({ children }) {
               return
             }
 
-            if (event === 'done') {
+            if (event === 'done' || event === 'completed') {
               completedDone = true
             } else if (event === 'error') {
               streamError =
@@ -488,7 +558,7 @@ export function ChatProvider({ children }) {
         }
       }
     },
-    [isHistoryExpanded, setActiveConversationSafe],
+    [activeConversation?.agent_id, isHistoryExpanded, setActiveConversationSafe],
   )
 
   const renameConversation = useCallback(async (conversationId, newTitle) => {
@@ -576,6 +646,13 @@ export function ChatProvider({ children }) {
         totalLoadedConversations: conversations.length,
         activeConversationId,
         activeConversation,
+        agents,
+        activeAgentId,
+        activeAgent,
+        setActiveAgentId,
+        refreshAgents,
+        preferences,
+        updatePreferences,
         messages,
         conversationsLoading,
         loadingMoreConversations,

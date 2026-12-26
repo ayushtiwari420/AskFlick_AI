@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { FileText, RefreshCw, Search, Upload } from 'lucide-react'
 import { PrimaryButton, SecondaryButton } from '../components/common/Button'
+import ConfirmationDialog from '../components/common/ConfirmationDialog'
 import EmptyState from '../components/common/EmptyState'
 import ErrorBanner from '../components/common/ErrorBanner'
 import LoadingState from '../components/common/LoadingState'
 import PageHeader from '../components/common/PageHeader'
 import DocumentTable from '../components/documents/DocumentTable'
 import FileUploader from '../components/documents/FileUploader'
-import { listDocuments } from '../services/documentService'
+import { deleteDocument, listDocuments } from '../services/documentService'
 
 export default function Documents() {
   const uploaderRef = useRef(null)
@@ -16,6 +17,8 @@ export default function Documents() {
   const [error, setError] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const refreshDocuments = async () => {
     setIsLoading(true)
@@ -63,6 +66,22 @@ export default function Documents() {
       statusFilter === 'all' || doc.status === statusFilter
     return matchesSearch && matchesStatus
   })
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget || isDeleting) return
+    setIsDeleting(true)
+    setError('')
+    try {
+      await deleteDocument(deleteTarget.document_id)
+      setDeleteTarget(null)
+      await refreshDocuments()
+    } catch (err) {
+      setError(err.message || 'Failed to delete document.')
+      setDeleteTarget(null)
+    } finally {
+      setIsDeleting(false)
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -178,9 +197,25 @@ export default function Documents() {
             }
           />
         ) : (
-          <DocumentTable documents={filteredDocuments} />
+          <DocumentTable
+            documents={filteredDocuments}
+            onDeleteRequest={(doc) => setDeleteTarget(doc)}
+          />
         )}
       </section>
+
+      <ConfirmationDialog
+        open={Boolean(deleteTarget)}
+        title="Delete document?"
+        message={
+          deleteTarget
+            ? `Deleting "${deleteTarget.filename}" permanently removes the PDF, its ChromaDB vectors, and its lexical search index.`
+            : ''
+        }
+        confirmLabel={isDeleting ? 'Deleting...' : 'Delete'}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

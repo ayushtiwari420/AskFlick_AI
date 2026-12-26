@@ -89,7 +89,7 @@ export default function Sidebar({
         <div
           title={
             collapsed
-              ? 'Knovyra — Intelligence grounded in knowledge'
+              ? 'AskFlick — Intelligence grounded in knowledge'
               : undefined
           }
           className="flex items-center gap-2.5 overflow-hidden"
@@ -97,7 +97,7 @@ export default function Sidebar({
           <KnovyraLogo size="sm" />
           {!collapsed && (
             <span className="truncate text-[15px] font-semibold tracking-tight text-[var(--color-ink)]">
-              Knovyra
+              AskFlick
             </span>
           )}
         </div>

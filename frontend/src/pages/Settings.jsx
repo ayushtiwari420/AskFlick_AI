@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CheckCircle2,
   Cpu,
@@ -10,6 +10,8 @@ import { PrimaryButton } from '../components/common/Button'
 import Card from '../components/common/Card'
 import PageHeader from '../components/common/PageHeader'
 import StatusBadge from '../components/common/StatusBadge'
+import { useChatSession } from '../hooks/useChatSession'
+import { getSystemHealth } from '../services/systemHealthService'
 
 const SETTINGS_SECTIONS = [
   { id: 'general', label: 'General', icon: SlidersHorizontal },
@@ -43,27 +45,52 @@ function ToggleSwitch({ id, checked, onChange, label }) {
 }
 
 export default function Settings() {
+  const { preferences, updatePreferences } = useChatSession()
   const [activeSection, setActiveSection] = useState('general')
+  const [health, setHealth] = useState(null)
 
-  // Local frontend-only session preferences (no fake backend persistence)
-  const [workspaceName, setWorkspaceName] = useState('Knovyra')
-  const [appearance, setAppearance] = useState('Dark (Knovyra Indigo)')
+  const [workspaceName, setWorkspaceName] = useState('AskFlick')
+  const [appearance, setAppearance] = useState('Dark (AskFlick Indigo)')
   const [language, setLanguage] = useState('English')
 
   const [defaultScope, setDefaultScope] = useState('All documents')
-  const [defaultTopK, setDefaultTopK] = useState('3')
-  const [showCitations, setShowCitations] = useState(true)
-  const [enterToSend, setEnterToSend] = useState(true)
+  const [defaultTopK, setDefaultTopK] = useState(() =>
+    String(preferences?.defaultTopK ?? 3),
+  )
+  const [showCitations, setShowCitations] = useState(
+    () => preferences?.showCitations ?? true,
+  )
+  const [enterToSend, setEnterToSend] = useState(
+    () => preferences?.enterToSend ?? true,
+  )
 
   const [savedNotice, setSavedNotice] = useState('')
 
+  useEffect(() => {
+    let active = true
+    getSystemHealth()
+      .then((data) => {
+        if (active) setHealth(data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   const handleSave = (event) => {
     event.preventDefault()
-    setSavedNotice(
-      'Preferences updated in local session state only (not persisted across page reloads).',
-    )
+    updatePreferences({
+      defaultTopK: Number(defaultTopK) || 3,
+      showCitations,
+      enterToSend,
+    })
+    setSavedNotice('Chat preferences saved to browser storage.')
     setTimeout(() => setSavedNotice(''), 3500)
   }
+
+  const llmInfo = health?.services?.llm || health?.services?.ollama
+  const embInfo = health?.services?.embedding
 
   return (
     <div className="space-y-6">
@@ -176,10 +203,10 @@ export default function Settings() {
                     className="h-9 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)]/70 px-2.5 text-xs text-[var(--color-ink)] focus:border-[var(--color-accent)] focus:outline-none sm:w-56"
                   >
                     <option
-                      value="Dark (Knovyra Indigo)"
+                      value="Dark (AskFlick Indigo)"
                       className="bg-[var(--color-surface)] text-[var(--color-ink)]"
                     >
-                      Dark (Knovyra Indigo)
+                      Dark (AskFlick Indigo)
                     </option>
                   </select>
                 </div>
@@ -361,26 +388,34 @@ export default function Settings() {
 
               <dl className="divide-y divide-[var(--color-border)]/70 px-5 text-xs">
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[var(--color-muted)]">Current provider</dt>
+                  <dt className="text-[var(--color-muted)]">LLM provider</dt>
                   <dd className="font-medium text-[var(--color-ink)]">
-                    Ollama
+                    {llmInfo?.provider || 'Loading...'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[var(--color-muted)]">Current model</dt>
+                  <dt className="text-[var(--color-muted)]">LLM model</dt>
                   <dd className="font-mono font-medium text-[var(--color-ink)]">
-                    Qwen 3 (4B)
+                    {llmInfo?.model || '—'}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between py-3.5">
+                  <dt className="text-[var(--color-muted)]">Embedding provider</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">
+                    {embInfo?.provider || 'Loading...'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
                   <dt className="text-[var(--color-muted)]">Embedding model</dt>
                   <dd className="font-mono font-medium text-[var(--color-accent-secondary)]">
-                    nomic-embed-text
+                    {embInfo?.model || '—'}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between py-3.5">
-                  <dt className="text-[var(--color-muted)]">Runtime</dt>
-                  <dd className="font-medium text-[var(--color-ink)]">Local</dd>
+                  <dt className="text-[var(--color-muted)]">Environment</dt>
+                  <dd className="font-medium text-[var(--color-ink)]">
+                    {health?.environment || 'development'}
+                  </dd>
                 </div>
               </dl>
             </Card>
@@ -450,7 +485,7 @@ export default function Settings() {
                 )}
               </div>
               <PrimaryButton type="submit" size="md">
-                Apply to Session
+                Save Preferences
               </PrimaryButton>
             </div>
           )}

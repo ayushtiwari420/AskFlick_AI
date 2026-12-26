@@ -4,8 +4,14 @@ import api from './api'
  * Create a new persistent conversation via POST /conversations/
  * @param {string} [title='New Chat']
  */
-export async function createConversation(title = 'New Chat') {
-  const { data } = await api.post('/conversations/', { title })
+export async function createConversation(
+  title = 'New Chat',
+  agentId = 'askflick_rag',
+) {
+  const { data } = await api.post('/conversations/', {
+    title,
+    agent_id: agentId || 'askflick_rag',
+  })
   return data
 }
 

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import ChatLayout from '../components/chat/ChatLayout'
 import { useChatSession } from '../hooks/useChatSession'
 import { listDocuments } from '../services/documentService'
 
 export default function Chat() {
+  const [searchParams, setSearchParams] = useSearchParams()
   const {
     messages,
     messagesLoading,
@@ -12,12 +14,38 @@ export default function Chat() {
     sendError,
     sendMessage,
     stopGeneration,
+    agents,
+    activeAgentId,
+    activeAgent,
+    setActiveAgentId,
+    startNewChat,
+    activeConversation,
+    activeConversationId,
+    refreshAgents,
+    preferences,
   } = useChatSession()
 
   const [input, setInput] = useState('')
   const [documents, setDocuments] = useState([])
   const [selectedDocumentId, setSelectedDocumentId] = useState(null)
-  const [topK, setTopK] = useState(3)
+  const [topK, setTopK] = useState(() => preferences?.defaultTopK || 3)
+
+  useEffect(() => {
+    setInput('')
+  }, [activeConversationId])
+
+  useEffect(() => {
+    refreshAgents()
+  }, [refreshAgents])
+
+  useEffect(() => {
+    const requestedAgentId = searchParams.get('agentId')
+    if (requestedAgentId) {
+      setActiveAgentId(requestedAgentId)
+      startNewChat()
+      setSearchParams({}, { replace: true })
+    }
+  }, [searchParams, setActiveAgentId, setSearchParams, startNewChat])
 
   useEffect(() => {
     let active = true
@@ -67,6 +95,15 @@ export default function Chat() {
       onSelectDocument={setSelectedDocumentId}
       topK={topK}
       onTopKChange={setTopK}
+      agents={agents}
+      activeAgentId={activeConversation?.agent_id || activeAgentId}
+      activeAgent={activeAgent}
+      onSelectAgent={(id) => {
+        setActiveAgentId(id)
+        startNewChat()
+      }}
+      enterToSend={preferences?.enterToSend ?? true}
+      showCitations={preferences?.showCitations ?? true}
     />
   )
 }

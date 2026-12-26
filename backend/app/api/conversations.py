@@ -4,6 +4,7 @@ import logging
 from fastapi import APIRouter, Body, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from app.agent.memory import delete_conversation_checkpoints
 from app.services.conversation_store import (
     create_conversation,
     delete_conversation,
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/conversations", tags=["Conversations"])
 
 class CreateConversationRequest(BaseModel):
     title: str = Field(default="New Chat", max_length=200)
+    agent_id: str | None = Field(default=None, max_length=100)
 
 
 class UpdateConversationRequest(BaseModel):
@@ -29,6 +31,8 @@ class UpdateConversationRequest(BaseModel):
 class ConversationResponse(BaseModel):
     id: str
     title: str
+    agent_id: str = "askflick_rag"
+    agent_version: int = 1
     created_at: str
     updated_at: str
 
@@ -64,8 +68,26 @@ def create_conversation_endpoint(
     request: CreateConversationRequest | None = Body(default=None),
 ):
     title = request.title if request else "New Chat"
+    agent_id = (request.agent_id or "askflick_rag").strip() if request else "askflick_rag"
+    agent_version = 1
+    config_hash = None
     try:
-        return create_conversation(title=title)
+        from app.services.agent_registry import get_agent_by_id
+
+        agent = get_agent_by_id(agent_id)
+        if request and request.agent_id and not agent:
+            raise HTTPException(status_code=404, detail="Agent not found.")
+        if agent:
+            agent_version = int(agent["current_version"])
+            config_hash = agent.get("config_hash")
+        return create_conversation(
+            title=title,
+            agent_id=agent_id,
+            agent_version=agent_version,
+            config_hash=config_hash,
+        )
+    except HTTPException:
+        raise
     except Exception:
         logger.exception("Failed to create conversation")
         raise HTTPException(
@@ -206,6 +228,15 @@ def delete_conversation_endpoint(conversation_id: UUID):
         raise HTTPException(
             status_code=404,
             detail="Conversation not found.",
+        )
+
+    try:
+        delete_conversation_checkpoints(conv_id)
+    except Exception:
+        logger.warning(
+            "Failed to delete LangGraph checkpoints for conversation %s",
+            conv_id,
+            exc_info=True,
         )
 
     return {

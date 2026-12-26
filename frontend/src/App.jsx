@@ -18,7 +18,9 @@ export default function App() {
           <Route element={<MainLayout />}>
             <Route path="/" element={<Chat />} />
             <Route path="/agents" element={<Agents />} />
+            <Route path="/agents/create" element={<CreateAgent />} />
             <Route path="/agents/new" element={<CreateAgent />} />
+            <Route path="/agents/:agentId/edit" element={<CreateAgent />} />
             <Route path="/documents" element={<Documents />} />
             <Route path="/knowledge-bases" element={<KnowledgeBases />} />
             <Route path="/models" element={<Models />} />

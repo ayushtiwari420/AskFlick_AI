@@ -21,3 +21,14 @@ export async function uploadDocument(file) {
   const { data } = await api.post('/documents/upload', formData)
   return data
 }
+
+/**
+ * Delete a document and its vector/lexical indexes via DELETE /documents/{document_id}.
+ * @param {string} documentId
+ */
+export async function deleteDocument(documentId) {
+  const { data } = await api.delete(
+    `/documents/${encodeURIComponent(documentId)}`,
+  )
+  return data
+}

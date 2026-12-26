@@ -142,6 +142,7 @@ export default function SystemHealth() {
   }, [fetchHealth])
 
   const services = health?.services
+  const llmService = services?.llm || services?.ollama
   const integrity = health?.document_integrity
   const storage = health?.storage
   const issues = Array.isArray(integrity?.issues) ? integrity.issues : []
@@ -209,20 +210,42 @@ export default function SystemHealth() {
         : 'Latency: —',
     },
     {
-      key: 'ollama',
+      key: 'llm',
       name: 'LLM Service',
       icon: Cpu,
       description:
-        services?.ollama?.message || 'Local Ollama language model runtime.',
-      status: services?.ollama?.status || (error ? 'unavailable' : 'planned'),
+        llmService?.message || 'Configured language model provider.',
+      status: llmService?.status || (error ? 'unavailable' : 'planned'),
       statusLabel:
-        services?.ollama?.status ||
+        llmService?.status ||
         (isInitialLoading ? 'Checking' : error ? 'Unavailable' : 'Not connected'),
-      meta: services?.ollama
+      meta: llmService
         ? [
-            services.ollama.provider,
-            services.ollama.model,
-            `Latency: ${formatLatency(services.ollama.latency_ms)}`,
+            llmService.provider,
+            llmService.model,
+            `Latency: ${formatLatency(llmService.latency_ms)}`,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : 'Latency: —',
+    },
+    {
+      key: 'embedding',
+      name: 'Embedding Service',
+      icon: Layers,
+      description:
+        services?.embedding?.message ||
+        'Configured embedding model provider for PDF indexing and search.',
+      status:
+        services?.embedding?.status || (error ? 'unavailable' : 'planned'),
+      statusLabel:
+        services?.embedding?.status ||
+        (isInitialLoading ? 'Checking' : error ? 'Unavailable' : 'Not connected'),
+      meta: services?.embedding
+        ? [
+            services.embedding.provider,
+            services.embedding.model,
+            `Latency: ${formatLatency(services.embedding.latency_ms)}`,
           ]
             .filter(Boolean)
             .join(' · ')
