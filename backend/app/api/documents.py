@@ -8,6 +8,7 @@ from app.services.ingestion import (
 )
 from starlette.concurrency import run_in_threadpool
 from app.services.vector_store import delete_document_chunks
+from app.services.lexical_store import delete_lexical_document
 from uuid import UUID
 import hashlib
 import logging
@@ -177,6 +178,13 @@ async def upload_document(file: UploadFile = File(...)):
                 "Failed to clean ChromaDB chunks for %s",
                 document_id
             )
+        try:
+            delete_lexical_document(document_id)
+        except Exception:
+            logger.exception(
+                "Failed to clean lexical chunks for %s",
+                document_id
+            )
 
         # Remove uploaded PDF
         try:
@@ -286,9 +294,10 @@ async def delete_document(document_id: UUID):
             detail="Failed to update document status."
         )
 
-    # Step 3: Delete chunks from ChromaDB
+    # Step 3: Delete chunks from ChromaDB and lexical FTS5 index
     try:
         deleted_chunks = delete_document_chunks(document_id)
+        delete_lexical_document(document_id)
     except Exception:
         logger.exception(
             "Failed to delete ChromaDB chunks for %s",

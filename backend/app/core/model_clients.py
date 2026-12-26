@@ -74,7 +74,12 @@ def resolve_agent_model_name(cfg: Settings | None = None) -> str:
     return DEFAULT_AGENT_FREE_MODEL
 
 
-def create_agent_chat_model(cfg: Settings | None = None) -> "ChatOpenRouter":
+def create_agent_chat_model(
+    cfg: Settings | None = None,
+    *,
+    model_name_override: str | None = None,
+    temperature: float = 0.0,
+) -> "ChatOpenRouter":
     """
     Create a ChatOpenRouter instance from centralized settings.
     Converts seconds to milliseconds (ChatOpenRouter.request_timeout expects ms)
@@ -84,7 +89,7 @@ def create_agent_chat_model(cfg: Settings | None = None) -> "ChatOpenRouter":
     from openrouter.utils.retries import BackoffStrategy, RetryConfig
 
     active = cfg or get_settings()
-    model_name = resolve_agent_model_name(active)
+    model_name = model_name_override or resolve_agent_model_name(active)
     timeout_seconds = active.AGENT_LLM_TIMEOUT
     timeout_ms = max(1, int(round(timeout_seconds * 1000)))
 
@@ -92,7 +97,7 @@ def create_agent_chat_model(cfg: Settings | None = None) -> "ChatOpenRouter":
         model=model_name,
         api_key=active.LLM_API_KEY,
         request_timeout=timeout_ms,
-        temperature=0.0,
+        temperature=float(temperature),
         max_tokens=2048,
         max_retries=0,
     )

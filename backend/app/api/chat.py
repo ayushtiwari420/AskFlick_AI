@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.core.errors import ModelServiceError
 from app.services.conversation_store import (
+    generate_conversation_title,
     get_conversation_by_id,
     save_conversation_turn,
 )
@@ -41,23 +42,6 @@ def _sse_event(event: str, data: dict) -> str:
     )
     
     
-
-def _generate_conversation_title(
-    query: str,
-    max_length: int = 60,
-) -> str:
-    """Create a concise deterministic title from the first user query."""
-    collapsed = " ".join(query.split())
-
-    if len(collapsed) <= max_length:
-        return collapsed
-
-    truncated = collapsed[: max_length - 3].rstrip()
-
-    if " " in truncated:
-        truncated = truncated.rsplit(" ", 1)[0]
-
-    return f"{truncated}..."
 
 @router.post("/")
 def chat_with_documents(request: ChatRequest):
@@ -241,7 +225,7 @@ def chat_with_documents(request: ChatRequest):
 
     try:
         auto_title = (
-            _generate_conversation_title(clean_query)
+            generate_conversation_title(clean_query)
             if conversation["title"] == "New Chat"
             else None
         )
@@ -476,7 +460,7 @@ Content:
                 )
 
                 auto_title = (
-                    _generate_conversation_title(clean_query)
+                    generate_conversation_title(clean_query)
                     if conversation["title"] == "New Chat"
                     else None
                 )

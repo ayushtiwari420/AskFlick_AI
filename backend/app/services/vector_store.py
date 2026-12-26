@@ -67,12 +67,15 @@ def add_documents(chunks: list[dict]) -> int:
         embeddings.append(chunk["embedding"])
 
         # ChromaDB metadata supports scalar values
-        metadatas.append({
+        meta = {
             "document_id": chunk["document_id"],
             "source": chunk["source"],
             "page_number": chunk["page_number"],
-            "chunk_id": chunk["chunk_id"]
-        })
+            "chunk_id": chunk["chunk_id"],
+        }
+        if chunk.get("parent_chunk_id") is not None:
+            meta["parent_chunk_id"] = str(chunk["parent_chunk_id"])
+        metadatas.append(meta)
 
     # Upsert makes repeated ingestion of the same chunk IDs idempotent
     collection.upsert(
@@ -88,7 +91,10 @@ def add_documents(chunks: list[dict]) -> int:
 def search_documents(
     query: str,
     document_id: str = None,
-    top_k: int = 3
+    top_k: int = 3,
+    *,
+    allowed_document_ids: list[str] | set[str] | frozenset[str] | None = None,
+    query_embedding: list[float] | None = None,
 ) -> list[dict]:
     """
     Retrieve the most relevant document chunks.
@@ -100,25 +106,39 @@ def search_documents(
     if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k <= 0:
         raise ValueError("top_k must be a positive integer.")
 
+    if allowed_document_ids is not None:
+        normalized_allowed = sorted({str(d).strip() for d in allowed_document_ids if str(d).strip()})
+        if not normalized_allowed:
+            return []
+    else:
+        normalized_allowed = None
+
     total_chunks = collection.count()
 
     if total_chunks == 0:
         return []
 
-    # Convert user query into an embedding
-    query_embedding = generate_query_embedding(query)
-
-    # Optionally restrict retrieval to one document
+    # Optionally restrict retrieval to one document or an allowed scope
     where = None
 
     if document_id is not None:
         if not isinstance(document_id, str) or not document_id.strip():
             raise ValueError("document_id must be a non-empty string.")
+        clean_doc_id = document_id.strip()
+        if normalized_allowed is not None and clean_doc_id not in normalized_allowed:
+            raise ValueError("Requested document_id is outside the allowed document scope.")
+        where = {"document_id": clean_doc_id}
+    elif normalized_allowed is not None:
+        if len(normalized_allowed) == 1:
+            where = {"document_id": normalized_allowed[0]}
+        else:
+            where = {"document_id": {"$in": normalized_allowed}}
 
-        where = {"document_id": document_id}
+    # Convert user query into an embedding only if not already provided
+    active_embedding = query_embedding if query_embedding is not None else generate_query_embedding(query)
 
     results = collection.query(
-        query_embeddings=[query_embedding],
+        query_embeddings=[active_embedding],
         n_results=min(top_k, total_chunks),
         where=where,
         include=["documents", "metadatas", "distances"]
@@ -131,7 +151,7 @@ def search_documents(
         metadata = results["metadatas"][0][i]
         distance = results["distances"][0][i]
 
-        retrieved_chunks.append({
+        item = {
             "document_id": metadata["document_id"],
             "source": metadata["source"],
             "page_number": metadata["page_number"],
@@ -139,7 +159,10 @@ def search_documents(
             "text": text,
             "distance": float(distance),
             "similarity": float(1 - distance)
-        })
+        }
+        if metadata.get("parent_chunk_id") is not None:
+            item["parent_chunk_id"] = metadata["parent_chunk_id"]
+        retrieved_chunks.append(item)
 
     return retrieved_chunks
 
